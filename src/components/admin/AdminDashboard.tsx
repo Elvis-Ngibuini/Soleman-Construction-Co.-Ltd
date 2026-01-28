@@ -1,92 +1,200 @@
 'use client';
 
-import { useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { useMemo, useState } from 'react';
+import {
+  useCollection,
+  useFirebase,
+  useMemoFirebase,
+} from '@/firebase';
+import { collection, query, collectionGroup } from 'firebase/firestore';
 import ReviewManagement from '@/components/admin/ReviewManagement';
 import ServiceManagement from '@/components/admin/ServiceManagement';
 import EstimateRequestManagement from '@/components/admin/EstimateRequestManagement';
 import UserManagement from '@/components/admin/UserManagement';
 import ProjectManagement from '@/components/admin/ProjectManagement';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { LayoutDashboard, FileText, MessageSquare, Building, Users, GalleryVertical } from 'lucide-react';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import {
+  LayoutDashboard,
+  FileText,
+  MessageSquare,
+  Building,
+  Users,
+  GalleryVertical,
+  Building2,
+} from 'lucide-react';
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarTrigger,
+} from '@/components/ui/sidebar';
+import Link from 'next/link';
+import { Button } from '../ui/button';
+import { Separator } from '../ui/separator';
 
 const AdminDashboard = () => {
   const [activeTab, setActiveTab] = useState('dashboard');
+  const { firestore, user } = useFirebase();
+
+  // Data fetching for summary cards
+  const { data: services } = useCollection(
+    useMemoFirebase(
+      () => (firestore ? collection(firestore, 'services') : null),
+      [firestore]
+    )
+  );
+  const { data: projects } = useCollection(
+    useMemoFirebase(
+      () => (firestore ? collection(firestore, 'projects') : null),
+      [firestore]
+    )
+  );
+  const { data: reviews } = useCollection(
+    useMemoFirebase(
+      () => (firestore ? collection(firestore, 'reviews') : null),
+      [firestore]
+    )
+  );
+  const { data: requests } = useCollection(
+    useMemoFirebase(
+      () => (user ? collectionGroup(firestore, 'estimate_requests') : null),
+      [firestore, user]
+    )
+  );
+  
+  const { data: userReviews } = useCollection(useMemoFirebase(() => (firestore ? query(collection(firestore, 'reviews')) : null), [firestore]));
+
+  const usersCount = useMemo(() => {
+    if (!userReviews && !requests) return 0;
+    const userIds = new Set<string>();
+    (userReviews || []).forEach((r) => userIds.add(r.userId));
+    (requests || []).forEach((r) => userIds.add(r.userId));
+    return userIds.size;
+  }, [userReviews, requests]);
+
+  const navItems = [
+    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { id: 'services', label: 'Services', icon: Building },
+    { id: 'projects', label: 'Projects', icon: GalleryVertical },
+    { id: 'reviews', label: 'Reviews', icon: MessageSquare },
+    { id: 'estimates', label: 'Estimate Requests', icon: FileText },
+    { id: 'users', label: 'Users', icon: Users },
+  ];
 
   return (
-    <div className="grid md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr] gap-8">
-      <nav className="flex flex-col gap-2 text-sm text-muted-foreground">
-        <Button
-          variant={activeTab === 'dashboard' ? 'secondary' : 'ghost'}
-          onClick={() => setActiveTab('dashboard')}
-          className="justify-start"
-        >
-          <LayoutDashboard className="mr-2 h-4 w-4" />
-          Dashboard
-        </Button>
-        <Button
-          variant={activeTab === 'services' ? 'secondary' : 'ghost'}
-          onClick={() => setActiveTab('services')}
-          className="justify-start"
-        >
-          <Building className="mr-2 h-4 w-4" />
-          Services
-        </Button>
-        <Button
-          variant={activeTab === 'projects' ? 'secondary' : 'ghost'}
-          onClick={() => setActiveTab('projects')}
-          className="justify-start"
-        >
-          <GalleryVertical className="mr-2 h-4 w-4" />
-          Projects
-        </Button>
-        <Button
-          variant={activeTab === 'reviews' ? 'secondary' : 'ghost'}
-          onClick={() => setActiveTab('reviews')}
-          className="justify-start"
-        >
-          <MessageSquare className="mr-2 h-4 w-4" />
-          Reviews
-        </Button>
-        <Button
-          variant={activeTab === 'estimates' ? 'secondary' : 'ghost'}
-          onClick={() => setActiveTab('estimates')}
-          className="justify-start"
-        >
-          <FileText className="mr-2 h-4 w-4" />
-          Estimate Requests
-        </Button>
-        <Button
-          variant={activeTab === 'users' ? 'secondary' : 'ghost'}
-          onClick={() => setActiveTab('users')}
-          className="justify-start"
-        >
-          <Users className="mr-2 h-4 w-4" />
-          Users
-        </Button>
-      </nav>
-
-      <div className="grid gap-6">
-        {activeTab === 'dashboard' && (
-          <Card>
-            <CardHeader>
-              <CardTitle>Welcome, Admin!</CardTitle>
-              <CardDescription>
-                Select a section from the sidebar to manage your application content.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p>This is the main dashboard area. You can add summary statistics or quick actions here.</p>
-            </CardContent>
-          </Card>
-        )}
-        {activeTab === 'services' && <ServiceManagement />}
-        {activeTab === 'projects' && <ProjectManagement />}
-        {activeTab === 'reviews' && <ReviewManagement />}
-        {activeTab === 'estimates' && <EstimateRequestManagement />}
-        {activeTab === 'users' && <UserManagement />}
+    <>
+      <Sidebar>
+        <SidebarHeader>
+          <div className="flex items-center gap-2">
+            <Building2 className="w-6 h-6 text-accent" />
+            <h2 className="text-lg font-semibold tracking-tight">
+              Soleman Admin
+            </h2>
+          </div>
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarMenu>
+            {navItems.map((item) => (
+              <SidebarMenuItem key={item.id}>
+                <SidebarMenuButton
+                  onClick={() => setActiveTab(item.id)}
+                  isActive={activeTab === item.id}
+                  tooltip={item.label}
+                >
+                  <item.icon />
+                  <span>{item.label}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </SidebarContent>
+        <SidebarFooter>
+          <Separator className="my-2" />
+          <Button variant="ghost" className="w-full justify-start" asChild>
+            <Link href="/">Back to Site</Link>
+          </Button>
+        </SidebarFooter>
+      </Sidebar>
+      <div className="flex flex-1 flex-col">
+        <header className="flex h-14 items-center gap-4 border-b bg-background px-6 lg:h-[60px]">
+          <SidebarTrigger className="md:hidden" />
+          <h1 className="text-lg font-semibold capitalize md:text-2xl">
+            {activeTab}
+          </h1>
+        </header>
+        <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-6">
+          {activeTab === 'dashboard' && (
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">
+                    Total Services
+                  </CardTitle>
+                  <Building className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{services?.length ?? 0}</div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">
+                    Total Projects
+                  </CardTitle>
+                  <GalleryVertical className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{projects?.length ?? 0}</div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Total Reviews</CardTitle>
+                  <MessageSquare className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{reviews?.length ?? 0}</div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">
+                    Estimate Requests
+                  </CardTitle>
+                  <FileText className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{requests?.length ?? 0}</div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Active Users</CardTitle>
+                  <Users className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{usersCount}</div>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+          {activeTab === 'services' && <ServiceManagement />}
+          {activeTab === 'projects' && <ProjectManagement />}
+          {activeTab === 'reviews' && <ReviewManagement />}
+          {activeTab === 'estimates' && <EstimateRequestManagement />}
+          {activeTab === 'users' && <UserManagement />}
+        </main>
       </div>
-    </div>
+    </>
   );
 };
 

@@ -6,6 +6,7 @@ import { ConstructionEstimateRequest } from '@/types';
 import {
   Table,
   TableBody,
+  TableCaption,
   TableCell,
   TableHead,
   TableHeader,
@@ -91,6 +92,7 @@ const EstimateRequestManagement = () => {
                 </TableRow>
                 )}
             </TableBody>
+            <TableCaption>A list of all user-submitted construction estimate requests.</TableCaption>
             </Table>
         </div>
       </CardContent>

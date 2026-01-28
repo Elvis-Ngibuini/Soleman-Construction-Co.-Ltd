@@ -14,6 +14,7 @@ import { Review, ConstructionEstimateRequest } from '@/types';
 import {
   Table,
   TableBody,
+  TableCaption,
   TableCell,
   TableHead,
   TableHeader,
@@ -203,6 +204,7 @@ const UserManagement = () => {
                   </TableRow>
                 )}
               </TableBody>
+              <TableCaption>A list of users who have submitted reviews or estimates.</TableCaption>
             </Table>
           </div>
         </CardContent>

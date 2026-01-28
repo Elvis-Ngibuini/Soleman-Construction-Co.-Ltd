@@ -18,6 +18,7 @@ import { Project } from '@/types';
 import {
   Table,
   TableBody,
+  TableCaption,
   TableCell,
   TableHead,
   TableHeader,
@@ -184,6 +185,7 @@ const ProjectManagement = () => {
                 </TableRow>
               )}
             </TableBody>
+            <TableCaption>A list of your projects.</TableCaption>
           </Table>
         </div>
       </CardContent>

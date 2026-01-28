@@ -7,6 +7,7 @@ import StarRating from '../ui/star-rating';
 import {
   Table,
   TableBody,
+  TableCaption,
   TableCell,
   TableHead,
   TableHeader,
@@ -122,6 +123,7 @@ const ReviewManagement = () => {
                 </TableRow>
                 )}
             </TableBody>
+            <TableCaption>A list of client reviews.</TableCaption>
             </Table>
         </div>
       </CardContent>

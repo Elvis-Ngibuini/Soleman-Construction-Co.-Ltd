@@ -18,6 +18,7 @@ import { Service } from '@/types';
 import {
   Table,
   TableBody,
+  TableCaption,
   TableCell,
   TableHead,
   TableHeader,
@@ -183,6 +184,7 @@ const ServiceManagement = () => {
                 </TableRow>
               )}
             </TableBody>
+            <TableCaption>A list of your offered services.</TableCaption>
           </Table>
         </div>
       </CardContent>
