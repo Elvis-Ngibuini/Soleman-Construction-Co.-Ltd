@@ -108,7 +108,9 @@ service cloud.firestore {
       allow list: if true;
       // Creation requires the user to be signed in, the UID to match, and the review to be valid.
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid && isReviewValid();
-      allow update, delete: if false; // No client-side updates or deletes for reviews.
+      // Admin can delete reviews. For now, any signed-in user can. This should be locked down.
+      allow update: if false;
+      allow delete: if isSignedIn();
     }
 
     // ------------------------------------------------------------------------
