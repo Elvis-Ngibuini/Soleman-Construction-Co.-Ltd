@@ -2,20 +2,20 @@
 
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Blueprint, Ruler, HardHat, Crane } from 'lucide-react';
+import { DraftingCompass, Ruler, HardHat, Hammer } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 const servicesData = {
   architecture: {
     title: 'Architecture & Design',
-    Icon: Blueprint,
+    Icon: DraftingCompass,
     items: ['Conceptual Design', '3D Visualization', 'Structural Engineering', 'Permit Acquisition'],
     bgColor: 'bg-primary',
     textColor: 'text-primary-foreground',
   },
   construction: {
     title: 'Construction & Execution',
-    Icon: Crane,
+    Icon: Hammer,
     items: ['Project Management', 'Quality Craftsmanship', 'Site Supervision', 'Turnkey Handover'],
     bgColor: 'bg-card',
     textColor: 'text-card-foreground',
