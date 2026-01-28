@@ -53,15 +53,34 @@ const ReviewManagement = () => {
             <CardHeader>
               <CardTitle>Manage Reviews</CardTitle>
               <CardDescription>
-                View, and delete client reviews from here.
+                View and delete client reviews from here.
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
-                <Skeleton className="h-10 w-full" />
-                <Skeleton className="h-10 w-full" />
-                <Skeleton className="h-10 w-full" />
-              </div>
+                <div className="border rounded-md">
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead className="w-[150px]">Name</TableHead>
+                                <TableHead className="w-[120px]">Rating</TableHead>
+                                <TableHead>Review</TableHead>
+                                <TableHead className="w-[180px]">Date</TableHead>
+                                <TableHead className="text-right w-[100px]">Actions</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {Array.from({ length: 5 }).map((_, i) => (
+                                <TableRow key={i}>
+                                    <TableCell><Skeleton className="h-5 w-24" /></TableCell>
+                                    <TableCell><Skeleton className="h-5 w-20" /></TableCell>
+                                    <TableCell><Skeleton className="h-5 w-full" /></TableCell>
+                                    <TableCell><Skeleton className="h-5 w-28" /></TableCell>
+                                    <TableCell className="text-right"><Skeleton className="h-9 w-9" /></TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </div>
             </CardContent>
         </Card>
     )
