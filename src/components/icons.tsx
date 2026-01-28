@@ -9,6 +9,9 @@ import {
   Wrench,
   Shovel,
   GalleryVertical,
+  FileText,
+  Stamp,
+  KeyRound,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -21,6 +24,9 @@ const iconMap: { [key: string]: LucideIcon } = {
   Wrench,
   Shovel,
   GalleryVertical,
+  FileText,
+  Stamp,
+  KeyRound,
 };
 
 /**

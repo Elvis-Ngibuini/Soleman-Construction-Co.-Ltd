@@ -12,6 +12,7 @@ import ServiceManagement from '@/components/admin/ServiceManagement';
 import EstimateRequestManagement from '@/components/admin/EstimateRequestManagement';
 import UserManagement from '@/components/admin/UserManagement';
 import ProjectManagement from '@/components/admin/ProjectManagement';
+import RoadmapManagement from '@/components/admin/RoadmapManagement';
 import {
   Card,
   CardContent,
@@ -26,6 +27,7 @@ import {
   Users,
   GalleryVertical,
   Building2,
+  ClipboardList,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -65,6 +67,12 @@ const AdminDashboard = () => {
       [firestore]
     )
   );
+  const { data: roadmapSteps } = useCollection(
+    useMemoFirebase(
+      () => (firestore ? collection(firestore, 'roadmap_steps') : null),
+      [firestore]
+    )
+  );
   const { data: requests } = useCollection(
     useMemoFirebase(
       () => (user ? collectionGroup(firestore, 'estimate_requests') : null),
@@ -86,6 +94,7 @@ const AdminDashboard = () => {
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'services', label: 'Services', icon: Building },
     { id: 'projects', label: 'Projects', icon: GalleryVertical },
+    { id: 'roadmap', label: 'Roadmap', icon: ClipboardList },
     { id: 'reviews', label: 'Reviews', icon: MessageSquare },
     { id: 'estimates', label: 'Estimate Requests', icon: FileText },
     { id: 'users', label: 'Users', icon: Users },
@@ -135,7 +144,7 @@ const AdminDashboard = () => {
         </header>
         <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-6">
           {activeTab === 'dashboard' && (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">
@@ -156,6 +165,17 @@ const AdminDashboard = () => {
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold">{projects?.length ?? 0}</div>
+                </CardContent>
+              </Card>
+               <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">
+                    Roadmap Steps
+                  </CardTitle>
+                  <ClipboardList className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{roadmapSteps?.length ?? 0}</div>
                 </CardContent>
               </Card>
               <Card>
@@ -191,6 +211,7 @@ const AdminDashboard = () => {
           )}
           {activeTab === 'services' && <ServiceManagement />}
           {activeTab === 'projects' && <ProjectManagement />}
+          {activeTab === 'roadmap' && <RoadmapManagement />}
           {activeTab === 'reviews' && <ReviewManagement />}
           {activeTab === 'estimates' && <EstimateRequestManagement />}
           {activeTab === 'users' && <UserManagement />}

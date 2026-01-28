@@ -32,3 +32,11 @@ export interface ConstructionEstimateRequest {
   requestDate: Timestamp;
   userId: string;
 }
+
+export interface RoadmapStep {
+  id: string;
+  title: string;
+  description: string;
+  icon: string;
+  order: number;
+}
