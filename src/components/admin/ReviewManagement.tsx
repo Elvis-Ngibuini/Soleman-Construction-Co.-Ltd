@@ -122,7 +122,7 @@ const ReviewManagement = () => {
                 </TableRow>
                 )}
             </TableBody>
-            </Table>>
+            </Table>
         </div>
       </CardContent>
     </Card>
