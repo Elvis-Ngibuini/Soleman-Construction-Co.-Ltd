@@ -1,0 +1,142 @@
+/**
+ * This Firestore Security Ruleset is designed for the Soleman Construction Co. Ltd website.
+ *
+ * Core Philosophy:
+ * The security model follows a principle of least privilege, establishing a default-deny posture.
+ * It provides public, read-only access to informational content like company services and project images,
+ * while strictly securing user-specific data, such as construction estimate requests, to the owning user.
+ *
+ * Data Structure:
+ * - /services/{serviceId}: Publicly readable collection of services offered.
+ * - /image_comparisons/{comparisonId}: Publicly readable collection of project images.
+ * - /users/{userId}/estimate_requests/{requestId}: Private, user-owned collection for estimate requests.
+ *
+ * Key Security Decisions:
+ * - Default Deny: All paths are closed by default. Access must be explicitly granted.
+ * - User Privacy: Users can only access data within their own document tree (/users/{userId}). Listing all users or accessing another user's data is strictly forbidden.
+ * - Public Data: The 'services' and 'image_comparisons' collections are globally readable to support the public-facing website content. All write operations to these collections are disabled at the rules level, enforcing that they can only be managed by administrators with direct backend access (e.g., via the Firebase Console or Admin SDK).
+ * - Admin Roles: No admin role is defined in this ruleset. All administrative write operations are expected to be performed using server-side Admin SDKs which bypass these rules.
+ *
+ * Denormalization for Authorization:
+ * The ruleset relies on the path structure for authorization, particularly for user-owned data.
+ * For example, in the path `/users/{userId}/estimate_requests/{requestId}`, the `{userId}` wildcard
+ * is used to verify ownership directly, avoiding costly `get()` calls to other documents.
+ * For data integrity, rules enforce that documents created within this structure contain a `userId`
+ * field that matches the path, ensuring a permanent and queryable link to the owner.
+ *
+ * Structural Segregation:
+ * The data model clearly separates public data (services, image_comparisons) into top-level collections
+ * and private user data (estimate_requests) into a user-specific subcollection. This segregation
+ * simplifies security logic, enhances query performance, and prevents accidental data leakage.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ------------------------------------------------------------------------
+    // Helper Functions
+    // ------------------------------------------------------------------------
+
+    /**
+     * Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the authenticated user's UID matches the provided userId.
+     * This is the primary function for verifying document ownership.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Checks for ownership on an existing document.
+     * CRITICAL: Ensures that update/delete operations target existing documents,
+     * preventing errors and unintended behavior.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    // ------------------------------------------------------------------------
+    // Public Collections
+    // ------------------------------------------------------------------------
+
+    /**
+     * @description Rules for the 'services' collection. This data is public and read-only for all clients.
+     * @path /services/{serviceId}
+     * @allow Any user, authenticated or not, can (get) or (list) services.
+     * @deny Any user, authenticated or not, cannot (create), (update), or (delete) a service document.
+     * @principle Implements a "Public Read with Admin-Only Writes" model. Writes are disabled as no client-side admin role is defined.
+     */
+    match /services/{serviceId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Rules for the 'image_comparisons' collection. This data is public and read-only for all clients.
+     * @path /image_comparisons/{comparisonId}
+     * @allow Any user, authenticated or not, can (get) or (list) image comparisons.
+     * @deny Any user, authenticated or not, cannot (create), (update), or (delete) an image comparison document.
+     * @principle Implements a "Public Read with Admin-Only Writes" model. Writes are disabled as no client-side admin role is defined.
+     */
+    match /image_comparisons/{comparisonId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------------------------------
+    // User-Specific Data
+    // ------------------------------------------------------------------------
+
+    /**
+     * @description Wrapper for all user-specific data. It ensures that only authenticated users can operate within their own data space.
+     * @path /users/{userId}
+     * @allow An authenticated user (auth.uid='user123') can access data under /users/user123.
+     * @deny An anonymous user cannot access any path under /users.
+     * @deny An authenticated user (auth.uid='user123') cannot access data under /users/user456.
+     * @principle Restricts access to a user's own data tree, providing a foundational layer of security for all nested collections.
+     */
+    match /users/{userId} {
+      // It is good practice to allow a user to create and manage their own root document,
+      // while preventing others from reading it or listing all users.
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId);
+      allow list: if false; // CRITICAL: Never allow clients to list all user documents.
+      allow delete: if false; // Users should typically not be able to delete their own root document.
+
+      /**
+       * @description Rules for a user's construction estimate requests. These are private and owned by the user.
+       * @path /users/{userId}/estimate_requests/{requestId}
+       * @allow The owner (auth.uid==userId) can (create) a new estimate request for themselves.
+       * @deny A different user (auth.uid!='user123') cannot (get) or (list) requests under /users/user123.
+       * @deny An owner cannot (update) a request and change its 'userId' field.
+       * @principle Enforces strict document ownership for all operations (read, create, update, delete). Also validates relational integrity by ensuring the document data is consistent with its path.
+       */
+      match /estimate_requests/{requestId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+
+        // On create, we enforce that the new document's internal 'userId' matches the user path.
+        // This is a crucial data integrity check, even if the schema does not strictly define 'userId'.
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+
+        // On update, the owner must exist, and the 'userId' field must be immutable to prevent re-assigning ownership.
+        allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "entities": {
+    "ConstructionEstimateRequest": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ConstructionEstimateRequest",
+      "type": "object",
+      "description": "Represents a user's request for a construction estimate.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the construction estimate request."
+        },
+        "plotSize": {
+          "type": "string",
+          "description": "The size of the plot for the construction project (e.g., 50x100)."
+        },
+        "location": {
+          "type": "string",
+          "description": "The location of the construction project."
+        },
+        "numberOfBedrooms": {
+          "type": "number",
+          "description": "The desired number of bedrooms for the construction project."
+        },
+        "requestDate": {
+          "type": "string",
+          "description": "The date and time the estimate request was submitted.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "plotSize",
+        "location",
+        "numberOfBedrooms",
+        "requestDate"
+      ]
+    },
+    "ImageComparison": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ImageComparison",
+      "type": "object",
+      "description": "Represents a before and after image comparison for a project.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the image comparison record."
+        },
+        "blueprintImageURL": {
+          "type": "string",
+          "description": "URL of the blueprint image.",
+          "format": "uri"
+        },
+        "realImageURL": {
+          "type": "string",
+          "description": "URL of the real (after) image.",
+          "format": "uri"
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the images being compared."
+        }
+      },
+      "required": [
+        "id",
+        "blueprintImageURL",
+        "realImageURL"
+      ]
+    },
+    "Service": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Service",
+      "type": "object",
+      "description": "Represents a service offered by Soleman Construction Co. Ltd.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the service."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the service (e.g., Architecture & Design, Construction & Execution)."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the service."
+        },
+        "icon": {
+          "type": "string",
+          "description": "Name of the icon associated with the service (from Lucide-React)."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "icon"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/services/{serviceId}",
+        "definition": {
+          "entityName": "Service",
+          "schema": {
+            "$ref": "#/backend/entities/Service"
+          },
+          "description": "Represents services offered by Soleman Construction Co. Ltd. Accessible without authentication.",
+          "params": [
+            {
+              "name": "serviceId",
+              "description": "Unique identifier for the service."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/estimate_requests/{requestId}",
+        "definition": {
+          "entityName": "ConstructionEstimateRequest",
+          "schema": {
+            "$ref": "#/backend/entities/ConstructionEstimateRequest"
+          },
+          "description": "Represents a construction estimate request submitted by a user. Only the authenticated user can access their own requests.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "Unique identifier for the user."
+            },
+            {
+              "name": "requestId",
+              "description": "Unique identifier for the estimate request."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/image_comparisons/{comparisonId}",
+        "definition": {
+          "entityName": "ImageComparison",
+          "schema": {
+            "$ref": "#/backend/entities/ImageComparison"
+          },
+          "description": "Stores before and after image comparisons for projects. Accessible without authentication. Could be restricted to admins only, based on requirements.",
+          "params": [
+            {
+              "name": "comparisonId",
+              "description": "Unique identifier for the image comparison record."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "This Firestore data structure is designed to support the Soleman Construction Co. Ltd website, focusing on showcasing their services and enabling quick quote requests. The structure prioritizes security, scalability, and ease of debugging by adhering to the principles of Authorization Independence, Structural Segregation, Access Modeling, and Data Clarity.\n\n**Authorization Independence:** The structure ensures authorization independence by storing user-specific data (construction estimate requests) under their respective user IDs. There is no reliance on parent document data for authorization. All documents share the same security requirements within each collection, ensuring a homogeneous security posture.\n\n**Structural Segregation:** The `/services` collection is globally accessible and requires no user authentication, making the security rules straightforward. The `/users/{userId}/estimate_requests` collection stores user-specific requests, with security rules enforcing that only the authenticated user can access their own requests.\n\n**Access Modeling:** User-owned data (estimate requests) is stored using a hierarchical path `/users/{userId}/estimate_requests/{requestId}`, providing a clear and secure ownership model. The services data, being global and managed by admins, resides in a separate collection `/services`, simplifying access control.\n\n**QAPs Support:** The structure enables secure `list` operations by segregating data based on access needs. Services can be listed without authentication, while listing estimate requests requires user authentication and authorization to their own requests. Rules are not filters, since each collection contains documents of one kind that require the same security. \n\nThis design eliminates the need for `get()` calls in security rules, thus enabling atomic operations (transactions/batches). The structure is explicit, making authorization intent clear and improving debuggability."
+  }
+}
