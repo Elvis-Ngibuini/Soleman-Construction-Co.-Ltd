@@ -29,6 +29,7 @@ const Header = () => {
             <Link href="#services" className="font-medium hover:text-accent transition-colors">Services</Link>
             <Link href="#projects" className="font-medium hover:text-accent transition-colors">Projects</Link>
             <Link href="#process" className="font-medium hover:text-accent transition-colors">Our Process</Link>
+            <Link href="#reviews" className="font-medium hover:text-accent transition-colors">Reviews</Link>
             <Link href="#contact" className="font-medium hover:text-accent transition-colors">Contact</Link>
           </nav>
 
@@ -52,6 +53,9 @@ const Header = () => {
                     </SheetClose>
                     <SheetClose asChild>
                       <Link href="#process" className="font-medium hover:text-accent transition-colors text-center">Our Process</Link>
+                    </SheetClose>
+                    <SheetClose asChild>
+                      <Link href="#reviews" className="font-medium hover:text-accent transition-colors text-center">Reviews</Link>
                     </SheetClose>
                     <SheetClose asChild>
                       <Link href="#contact" className="font-medium hover:text-accent transition-colors text-center">Contact</Link>

@@ -6,6 +6,7 @@ import ProjectsSection from '@/components/home/ProjectsSection';
 import RoadmapSection from '@/components/home/RoadmapSection';
 import ContactSection from '@/components/home/ContactSection';
 import QuickQuote from '@/components/home/QuickQuote';
+import ReviewsSection from '@/components/home/ReviewsSection';
 
 export default function Home() {
   return (
@@ -16,6 +17,7 @@ export default function Home() {
         <ServicesSection />
         <ProjectsSection />
         <RoadmapSection />
+        <ReviewsSection />
         <ContactSection />
       </main>
       <QuickQuote />
