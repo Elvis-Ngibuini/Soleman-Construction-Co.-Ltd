@@ -1,12 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import * as z from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
-  useCollection,
   useFirebase,
+  useFirebaseApp,
+  useCollection,
   useMemoFirebase,
   addDocumentNonBlocking,
   deleteDocumentNonBlocking,
@@ -14,6 +15,7 @@ import {
   initiateAnonymousSignIn,
 } from '@/firebase';
 import { collection, query, orderBy, doc } from 'firebase/firestore';
+import { getStorage, ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 import { Project } from '@/types';
 import {
   Table,
@@ -43,28 +45,36 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { PlusCircle, Trash2, Edit } from 'lucide-react';
+import { PlusCircle, Trash2, Edit, Upload } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Skeleton } from '../ui/skeleton';
 import Image from 'next/image';
+import { Progress } from '../ui/progress';
 
 const formSchema = z.object({
   title: z.string().min(3, { message: 'Project title must be at least 3 characters.' }),
   description: z.string().min(10, { message: 'Description must be at least 10 characters.' }),
-  imageUrl: z.string().url({ message: 'Please enter a valid URL.' }),
   imageHint: z.string().optional(),
 });
 
 const ProjectManagement = () => {
   const { firestore, auth, user } = useFirebase();
+  const firebaseApp = useFirebaseApp();
   const { toast } = useToast();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
 
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+
+  const storage = useMemo(() => getStorage(firebaseApp), [firebaseApp]);
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: { title: '', description: '', imageUrl: '', imageHint: '' },
+    defaultValues: { title: '', description: '', imageHint: '' },
   });
 
   const projectsQuery = useMemoFirebase(() => {
@@ -73,18 +83,39 @@ const ProjectManagement = () => {
   }, [firestore]);
 
   const { data: projects, isLoading, error } = useCollection<Project>(projectsQuery);
+  
+  const resetFormState = () => {
+    form.reset({ title: '', description: '', imageHint: '' });
+    setEditingProject(null);
+    setIsUploading(false);
+    setUploadProgress(0);
+    setImagePreview(null);
+    setSelectedFile(null);
+  }
 
   const handleAddNew = () => {
-    setEditingProject(null);
-    form.reset({ title: '', description: '', imageUrl: '', imageHint: '' });
+    resetFormState();
     setDialogOpen(true);
   };
 
   const handleEdit = (project: Project) => {
+    resetFormState();
     setEditingProject(project);
     form.reset(project);
+    if(project.imageUrl) {
+      setImagePreview(project.imageUrl);
+    }
     setDialogOpen(true);
   };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      setSelectedFile(file);
+      setImagePreview(URL.createObjectURL(file));
+    }
+  };
+
 
   const handleDelete = (projectId: string) => {
     if (!firestore || !auth || !user) {
@@ -96,26 +127,67 @@ const ProjectManagement = () => {
     toast({ title: 'Project Deleted', description: 'The project has been successfully removed.' });
   };
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    if (!firestore || !auth || !user) {
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    if (!firestore || !auth || !user || !storage) {
         toast({ variant: 'destructive', title: 'Authentication Error', description: 'Please sign in to manage projects.' });
         if(auth) initiateAnonymousSignIn(auth);
         return;
     }
+    
+    setIsUploading(true);
+
+    let imageUrl = editingProject?.imageUrl;
+
+    if (selectedFile) {
+        const filePath = `projects/${Date.now()}_${selectedFile.name}`;
+        const storageRef = ref(storage, filePath);
+        const uploadTask = uploadBytesResumable(storageRef, selectedFile);
+
+        try {
+            imageUrl = await new Promise<string>((resolve, reject) => {
+                uploadTask.on('state_changed',
+                    (snapshot) => setUploadProgress((snapshot.bytesTransferred / snapshot.totalBytes) * 100),
+                    (error) => {
+                        console.error("Upload Error:", error);
+                        toast({ variant: "destructive", title: "Image upload failed", description: error.message });
+                        reject(error);
+                    },
+                    async () => {
+                        const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+                        resolve(downloadURL);
+                    }
+                );
+            });
+        } catch (error) {
+            setIsUploading(false);
+            return; // Stop submission on upload failure
+        }
+    }
+
+    setIsUploading(false);
+
+    if (!imageUrl) {
+        toast({ variant: 'destructive', title: 'Image Required', description: 'Please upload an image for the project.' });
+        return;
+    }
+
+    const projectData = {
+      ...values,
+      imageUrl: imageUrl,
+    };
 
     if (editingProject) {
       const projectRef = doc(firestore, 'projects', editingProject.id);
-      setDocumentNonBlocking(projectRef, values, { merge: true });
+      setDocumentNonBlocking(projectRef, projectData, { merge: true });
       toast({ title: 'Project Updated', description: 'The project has been successfully updated.' });
     } else {
       const projectsCollection = collection(firestore, 'projects');
-      addDocumentNonBlocking(projectsCollection, values);
+      addDocumentNonBlocking(projectsCollection, projectData);
       toast({ title: 'Project Added', description: 'The new project has been created.' });
     }
 
     setDialogOpen(false);
-    setEditingProject(null);
-    form.reset();
+    resetFormState();
   }
 
   if (error) {
@@ -190,7 +262,7 @@ const ProjectManagement = () => {
         </div>
       </CardContent>
 
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+      <Dialog open={dialogOpen} onOpenChange={(isOpen) => { if (!isUploading) setDialogOpen(isOpen) }}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="font-headline text-2xl">
@@ -208,7 +280,7 @@ const ProjectManagement = () => {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Project Title</FormLabel>
-                    <FormControl><Input placeholder="e.g., Luxury Villa, Kileleshwa" {...field} /></FormControl>
+                    <FormControl><Input placeholder="e.g., Luxury Villa, Kileleshwa" {...field} disabled={isUploading} /></FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -219,36 +291,41 @@ const ProjectManagement = () => {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Description</FormLabel>
-                    <FormControl><Textarea placeholder="Describe the project..." {...field} /></FormControl>
+                    <FormControl><Textarea placeholder="Describe the project..." {...field} disabled={isUploading} /></FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              <FormField
-                control={form.control}
-                name="imageUrl"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Image URL</FormLabel>
-                    <FormControl><Input placeholder="https://images.unsplash.com/..." {...field} /></FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              <FormItem>
+                <FormLabel>Project Image</FormLabel>
+                <FormControl>
+                  <Input type="file" accept="image/*" onChange={handleFileChange} disabled={isUploading} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+
+              {imagePreview && (
+                <div className="mt-4">
+                  <Image src={imagePreview} alt="Project preview" width={100} height={100} className="rounded-md object-cover" />
+                </div>
+              )}
+
+              {isUploading && <Progress value={uploadProgress} className="w-full mt-2" />}
+
                <FormField
                 control={form.control}
                 name="imageHint"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Image Hint (for AI search)</FormLabel>
-                    <FormControl><Input placeholder="e.g., luxury villa" {...field} /></FormControl>
+                    <FormControl><Input placeholder="e.g., luxury villa" {...field} disabled={isUploading} /></FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
               <DialogFooter className="pt-4">
-                <Button type="submit" className="w-full">
-                    {editingProject ? 'Save Changes' : 'Create Project'}
+                <Button type="submit" className="w-full" disabled={isUploading}>
+                    {isUploading ? `Uploading... ${Math.round(uploadProgress)}%` : editingProject ? 'Save Changes' : 'Create Project'}
                 </Button>
               </DialogFooter>
             </form>
