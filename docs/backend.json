@@ -161,6 +161,34 @@
         "icon",
         "order"
       ]
+    },
+    "HomePageContent": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "HomePageContent",
+      "type": "object",
+      "description": "Represents editable content for the homepage.",
+      "properties": {
+        "heroHeadline": {
+          "type": "string"
+        },
+        "heroSubheadline": {
+          "type": "string"
+        },
+        "heroBlueprintImageUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "heroRealImageUrl": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "heroHeadline",
+        "heroSubheadline",
+        "heroBlueprintImageUrl",
+        "heroRealImageUrl"
+      ]
     }
   },
   "auth": {
@@ -254,8 +282,24 @@
             }
           ]
         }
+      },
+      {
+        "path": "/site_content/{contentId}",
+        "definition": {
+          "entityName": "HomePageContent",
+          "schema": {
+            "$ref": "#/backend/entities/HomePageContent"
+          },
+          "description": "Stores editable content for various site sections, like the homepage. Publicly readable, admin writable.",
+          "params": [
+            {
+              "name": "contentId",
+              "description": "Unique identifier for the content block (e.g., 'home')."
+            }
+          ]
+        }
       }
     ],
-    "reasoning": "This Firestore data structure is designed to support the Soleman Construction Co. Ltd website, focusing on showcasing their services, reviews, and enabling quick quote requests. The structure prioritizes security, scalability, and ease of debugging by adhering to the principles of Authorization Independence, Structural Segregation, Access Modeling, and Data Clarity.\n\n**Authorization Independence:** The structure ensures authorization independence by storing user-specific data (construction estimate requests) under their respective user IDs. There is no reliance on parent document data for authorization. All documents share the same security requirements within each collection, ensuring a homogeneous security posture.\n\n**Structural Segregation:** The `/services`, `/projects`, `/reviews`, and `/roadmap_steps` collections are globally accessible for reading, making security rules for public content straightforward. The `/users/{userId}/estimate_requests` collection stores user-specific requests, with security rules enforcing that only the authenticated user can access their own requests. Review creation is restricted to authenticated users to prevent spam.\n\n**Access Modeling:** User-owned data (estimate requests) is stored using a hierarchical path `/users/{userId}/estimate_requests/{requestId}`, providing a clear and secure ownership model. The services, images, and reviews data, being global, reside in separate top-level collections, simplifying access control.\n\n**QAPs Support:** The structure enables secure `list` operations by segregating data based on access needs. Services, projects and reviews can be listed without authentication, while listing estimate requests requires user authentication and authorization to their own requests. Rules are not filters, since each collection contains documents of one kind that require the same security. \n\nThis design eliminates the need for `get()` calls in security rules, thus enabling atomic operations (transactions/batches). The structure is explicit, making authorization intent clear and improving debuggability."
+    "reasoning": "This Firestore data structure is designed to support the Soleman Construction Co. Ltd website, focusing on showcasing their services, reviews, and enabling quick quote requests. The structure prioritizes security, scalability, and ease of debugging by adhering to the principles of Authorization Independence, Structural Segregation, Access Modeling, and Data Clarity.\n\n**Authorization Independence:** The structure ensures authorization independence by storing user-specific data (construction estimate requests) under their respective user IDs. There is no reliance on parent document data for authorization. All documents share the same security requirements within each collection, ensuring a homogeneous security posture.\n\n**Structural Segregation:** The `/services`, `/projects`, `/reviews`, `/roadmap_steps`, and `/site_content` collections are globally accessible for reading, making security rules for public content straightforward. The `/users/{userId}/estimate_requests` collection stores user-specific requests, with security rules enforcing that only the authenticated user can access their own requests. Review creation is restricted to authenticated users to prevent spam.\n\n**Access Modeling:** User-owned data (estimate requests) is stored using a hierarchical path `/users/{userId}/estimate_requests/{requestId}`, providing a clear and secure ownership model. The services, projects, reviews, roadmap, and site content data, being global, reside in separate top-level collections, simplifying access control.\n\n**QAPs Support:** The structure enables secure `list` operations by segregating data based on access needs. Services, projects, reviews, etc., can be listed without authentication, while listing estimate requests requires user authentication and authorization to their own requests. Rules are not filters, since each collection contains documents of one kind that require the same security. \n\nThis design eliminates the need for `get()` calls in security rules, thus enabling atomic operations (transactions/batches). The structure is explicit, making authorization intent clear and improving debuggability."
   }
 }

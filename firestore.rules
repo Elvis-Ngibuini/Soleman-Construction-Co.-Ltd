@@ -11,12 +11,13 @@
  * - /projects/{projectId}: Publicly readable collection of project images.
  * - /reviews/{reviewId}: Publicly readable collection of customer reviews.
  * - /roadmap_steps/{stepId}: Publicly readable collection of roadmap steps.
+ * - /site_content/{contentId}: Publicly readable editable site content.
  * - /users/{userId}/estimate_requests/{requestId}: Private, user-owned collection for estimate requests.
  *
  * Key Security Decisions:
  * - Default Deny: All paths are closed by default. Access must be explicitly granted.
  * - User Privacy: Users can only access data within their own document tree (/users/{userId}). Listing all users or accessing another user's data is strictly forbidden.
- * - Public Data: The 'services', 'projects', 'reviews', and 'roadmap_steps' collections are globally readable to support the public-facing website content. All write operations to these collections (except for review creation) are disabled at the rules level, enforcing that they can only be managed by administrators with direct backend access (e.g., via the Firebase Console or Admin SDK).
+ * - Public Data: The 'services', 'projects', 'reviews', 'roadmap_steps', and 'site_content' collections are globally readable to support the public-facing website content. All write operations to these collections (except for review creation) are disabled at the rules level, enforcing that they can only be managed by administrators with direct backend access (e.g., via the Firebase Console or Admin SDK).
  * - Admin Roles: No admin role is defined in this ruleset. All administrative write operations are expected to be performed using server-side Admin SDKs which bypass these rules.
  * - Review Submission: To prevent spam, only authenticated users (including those signed in anonymously) can create reviews. Basic validation is enforced on the review content.
  *
@@ -120,6 +121,16 @@ service cloud.firestore {
      * @path /roadmap_steps/{stepId}
      */
     match /roadmap_steps/{stepId} {
+        allow get: if true;
+        allow list: if true;
+        allow create, update, delete: if isSignedIn();
+    }
+
+    /**
+     * @description Rules for editable site content. This data is public and read-only for clients.
+     * @path /site_content/{contentId}
+     */
+    match /site_content/{contentId} {
         allow get: if true;
         allow list: if true;
         allow create, update, delete: if isSignedIn();

@@ -13,6 +13,7 @@ import EstimateRequestManagement from '@/components/admin/EstimateRequestManagem
 import UserManagement from '@/components/admin/UserManagement';
 import ProjectManagement from '@/components/admin/ProjectManagement';
 import RoadmapManagement from '@/components/admin/RoadmapManagement';
+import HomepageManagement from '@/components/admin/HomepageManagement';
 import {
   Card,
   CardContent,
@@ -28,6 +29,7 @@ import {
   GalleryVertical,
   Building2,
   ClipboardList,
+  Home,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -92,6 +94,7 @@ const AdminDashboard = () => {
 
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { id: 'homepage', label: 'Homepage', icon: Home },
     { id: 'services', label: 'Services', icon: Building },
     { id: 'projects', label: 'Projects', icon: GalleryVertical },
     { id: 'roadmap', label: 'Roadmap', icon: ClipboardList },
@@ -209,6 +212,7 @@ const AdminDashboard = () => {
               </Card>
             </div>
           )}
+          {activeTab === 'homepage' && <HomepageManagement />}
           {activeTab === 'services' && <ServiceManagement />}
           {activeTab === 'projects' && <ProjectManagement />}
           {activeTab === 'roadmap' && <RoadmapManagement />}

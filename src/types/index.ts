@@ -40,3 +40,10 @@ export interface RoadmapStep {
   icon: string;
   order: number;
 }
+
+export interface HomePageContent {
+  heroHeadline: string;
+  heroSubheadline: string;
+  heroBlueprintImageUrl: string;
+  heroRealImageUrl: string;
+}
