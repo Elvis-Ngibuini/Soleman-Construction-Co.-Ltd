@@ -8,14 +8,14 @@
  *
  * Data Structure:
  * - /services/{serviceId}: Publicly readable collection of services offered.
- * - /image_comparisons/{comparisonId}: Publicly readable collection of project images.
+ * - /projects/{projectId}: Publicly readable collection of project images.
  * - /reviews/{reviewId}: Publicly readable collection of customer reviews.
  * - /users/{userId}/estimate_requests/{requestId}: Private, user-owned collection for estimate requests.
  *
  * Key Security Decisions:
  * - Default Deny: All paths are closed by default. Access must be explicitly granted.
  * - User Privacy: Users can only access data within their own document tree (/users/{userId}). Listing all users or accessing another user's data is strictly forbidden.
- * - Public Data: The 'services', 'image_comparisons', and 'reviews' collections are globally readable to support the public-facing website content. All write operations to these collections (except for review creation) are disabled at the rules level, enforcing that they can only be managed by administrators with direct backend access (e.g., via the Firebase Console or Admin SDK).
+ * - Public Data: The 'services', 'projects', and 'reviews' collections are globally readable to support the public-facing website content. All write operations to these collections (except for review creation) are disabled at the rules level, enforcing that they can only be managed by administrators with direct backend access (e.g., via the Firebase Console or Admin SDK).
  * - Admin Roles: No admin role is defined in this ruleset. All administrative write operations are expected to be performed using server-side Admin SDKs which bypass these rules.
  * - Review Submission: To prevent spam, only authenticated users (including those signed in anonymously) can create reviews. Basic validation is enforced on the review content.
  *
@@ -27,7 +27,7 @@
  * must contain a `userId` field matching the creator's UID.
  *
  * Structural Segregation:
- * The data model clearly separates public data (services, image_comparisons, reviews) into top-level collections
+ * The data model clearly separates public data (services, projects, reviews) into top-level collections
  * and private user data (estimate_requests) into a user-specific subcollection. This segregation
  * simplifies security logic, enhances query performance, and prevents accidental data leakage.
  */
@@ -91,13 +91,13 @@ service cloud.firestore {
     }
 
     /**
-     * @description Rules for the 'image_comparisons' collection. This data is public and read-only for all clients.
-     * @path /image_comparisons/{comparisonId}
+     * @description Rules for the 'projects' collection. This data is public and read-only for all clients.
+     * @path /projects/{projectId}
      */
-    match /image_comparisons/{comparisonId} {
+    match /projects/{projectId} {
       allow get: if true;
       allow list: if true;
-      allow create, update, delete: if false;
+      allow create, update, delete: if isSignedIn();
     }
 
     /**

@@ -8,6 +8,7 @@ import {
   Building,
   Wrench,
   Shovel,
+  GalleryVertical,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -19,6 +20,7 @@ const iconMap: { [key: string]: LucideIcon } = {
   Building,
   Wrench,
   Shovel,
+  GalleryVertical,
 };
 
 /**

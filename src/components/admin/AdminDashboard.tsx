@@ -6,8 +6,9 @@ import ReviewManagement from '@/components/admin/ReviewManagement';
 import ServiceManagement from '@/components/admin/ServiceManagement';
 import EstimateRequestManagement from '@/components/admin/EstimateRequestManagement';
 import UserManagement from '@/components/admin/UserManagement';
+import ProjectManagement from '@/components/admin/ProjectManagement';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { LayoutDashboard, FileText, MessageSquare, Building, Users } from 'lucide-react';
+import { LayoutDashboard, FileText, MessageSquare, Building, Users, GalleryVertical } from 'lucide-react';
 
 const AdminDashboard = () => {
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -30,6 +31,14 @@ const AdminDashboard = () => {
         >
           <Building className="mr-2 h-4 w-4" />
           Services
+        </Button>
+        <Button
+          variant={activeTab === 'projects' ? 'secondary' : 'ghost'}
+          onClick={() => setActiveTab('projects')}
+          className="justify-start"
+        >
+          <GalleryVertical className="mr-2 h-4 w-4" />
+          Projects
         </Button>
         <Button
           variant={activeTab === 'reviews' ? 'secondary' : 'ghost'}
@@ -72,6 +81,7 @@ const AdminDashboard = () => {
           </Card>
         )}
         {activeTab === 'services' && <ServiceManagement />}
+        {activeTab === 'projects' && <ProjectManagement />}
         {activeTab === 'reviews' && <ReviewManagement />}
         {activeTab === 'estimates' && <EstimateRequestManagement />}
         {activeTab === 'users' && <UserManagement />}

@@ -1,0 +1,260 @@
+'use client';
+
+import { useState } from 'react';
+import * as z from 'zod';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import {
+  useCollection,
+  useFirebase,
+  useMemoFirebase,
+  addDocumentNonBlocking,
+  deleteDocumentNonBlocking,
+  setDocumentNonBlocking,
+  initiateAnonymousSignIn,
+} from '@/firebase';
+import { collection, query, orderBy, doc } from 'firebase/firestore';
+import { Project } from '@/types';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { PlusCircle, Trash2, Edit } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
+import { Skeleton } from '../ui/skeleton';
+import Image from 'next/image';
+
+const formSchema = z.object({
+  title: z.string().min(3, { message: 'Project title must be at least 3 characters.' }),
+  description: z.string().min(10, { message: 'Description must be at least 10 characters.' }),
+  imageUrl: z.string().url({ message: 'Please enter a valid URL.' }),
+  imageHint: z.string().optional(),
+});
+
+const ProjectManagement = () => {
+  const { firestore, auth, user } = useFirebase();
+  const { toast } = useToast();
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingProject, setEditingProject] = useState<Project | null>(null);
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: { title: '', description: '', imageUrl: '', imageHint: '' },
+  });
+
+  const projectsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, 'projects'), orderBy('title'));
+  }, [firestore]);
+
+  const { data: projects, isLoading, error } = useCollection<Project>(projectsQuery);
+
+  const handleAddNew = () => {
+    setEditingProject(null);
+    form.reset({ title: '', description: '', imageUrl: '', imageHint: '' });
+    setDialogOpen(true);
+  };
+
+  const handleEdit = (project: Project) => {
+    setEditingProject(project);
+    form.reset(project);
+    setDialogOpen(true);
+  };
+
+  const handleDelete = (projectId: string) => {
+    if (!firestore || !auth || !user) {
+        toast({ variant: 'destructive', title: 'Authentication Error', description: 'Please sign in to manage projects.' });
+        if(auth) initiateAnonymousSignIn(auth);
+        return;
+    }
+    deleteDocumentNonBlocking(doc(firestore, 'projects', projectId));
+    toast({ title: 'Project Deleted', description: 'The project has been successfully removed.' });
+  };
+
+  function onSubmit(values: z.infer<typeof formSchema>) {
+    if (!firestore || !auth || !user) {
+        toast({ variant: 'destructive', title: 'Authentication Error', description: 'Please sign in to manage projects.' });
+        if(auth) initiateAnonymousSignIn(auth);
+        return;
+    }
+
+    if (editingProject) {
+      const projectRef = doc(firestore, 'projects', editingProject.id);
+      setDocumentNonBlocking(projectRef, values, { merge: true });
+      toast({ title: 'Project Updated', description: 'The project has been successfully updated.' });
+    } else {
+      const projectsCollection = collection(firestore, 'projects');
+      addDocumentNonBlocking(projectsCollection, values);
+      toast({ title: 'Project Added', description: 'The new project has been created.' });
+    }
+
+    setDialogOpen(false);
+    setEditingProject(null);
+    form.reset();
+  }
+
+  if (error) {
+    return <p className="text-destructive">Error loading projects: {error.message}</p>;
+  }
+
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-center justify-between">
+        <div>
+          <CardTitle>Manage Projects</CardTitle>
+          <CardDescription>
+            Add, edit, or delete the projects in your portfolio gallery.
+          </CardDescription>
+        </div>
+        <Button onClick={handleAddNew}>
+          <PlusCircle className="mr-2" />
+          Add Project
+        </Button>
+      </CardHeader>
+      <CardContent>
+        <div className="border rounded-md">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-[80px]">Image</TableHead>
+                <TableHead>Title</TableHead>
+                <TableHead>Description</TableHead>
+                <TableHead className="text-right w-[120px]">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {isLoading ? (
+                Array.from({ length: 3 }).map((_, i) => (
+                  <TableRow key={i}>
+                    <TableCell><Skeleton className="h-16 w-16 rounded-md" /></TableCell>
+                    <TableCell><Skeleton className="h-5 w-32" /></TableCell>
+                    <TableCell><Skeleton className="h-5 w-full" /></TableCell>
+                    <TableCell className="text-right"><Skeleton className="h-8 w-20" /></TableCell>
+                  </TableRow>
+                ))
+              ) : projects && projects.length > 0 ? (
+                projects.map((project) => (
+                  <TableRow key={project.id}>
+                    <TableCell>
+                      <Image src={project.imageUrl} alt={project.title} width={64} height={64} className="rounded-md object-cover" />
+                    </TableCell>
+                    <TableCell className="font-medium">{project.title}</TableCell>
+                    <TableCell className="text-muted-foreground">{project.description}</TableCell>
+                    <TableCell className="text-right">
+                      <Button variant="ghost" size="icon" onClick={() => handleEdit(project)}>
+                        <Edit className="h-4 w-4" />
+                        <span className="sr-only">Edit</span>
+                      </Button>
+                      <Button variant="ghost" size="icon" onClick={() => handleDelete(project.id)}>
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                        <span className="sr-only">Delete</span>
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={4} className="h-24 text-center">
+                    No projects found.
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </CardContent>
+
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="font-headline text-2xl">
+              {editingProject ? 'Edit Project' : 'Add New Project'}
+            </DialogTitle>
+            <DialogDescription>
+                {editingProject ? 'Update the details for this project.' : 'Enter the details for the new project.'}
+            </DialogDescription>
+          </DialogHeader>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
+              <FormField
+                control={form.control}
+                name="title"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Project Title</FormLabel>
+                    <FormControl><Input placeholder="e.g., Luxury Villa, Kileleshwa" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Description</FormLabel>
+                    <FormControl><Textarea placeholder="Describe the project..." {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="imageUrl"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Image URL</FormLabel>
+                    <FormControl><Input placeholder="https://images.unsplash.com/..." {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+               <FormField
+                control={form.control}
+                name="imageHint"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Image Hint (for AI search)</FormLabel>
+                    <FormControl><Input placeholder="e.g., luxury villa" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <DialogFooter className="pt-4">
+                <Button type="submit" className="w-full">
+                    {editingProject ? 'Save Changes' : 'Create Project'}
+                </Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+    </Card>
+  );
+};
+
+export default ProjectManagement;
