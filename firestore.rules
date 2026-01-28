@@ -86,7 +86,8 @@ service cloud.firestore {
     match /services/{serviceId} {
       allow get: if true;
       allow list: if true;
-      allow create, update, delete: if false;
+      // Allow signed-in users (admins) to manage services.
+      allow create, update, delete: if isSignedIn();
     }
 
     /**

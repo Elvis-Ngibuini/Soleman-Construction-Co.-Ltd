@@ -3,8 +3,9 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import ReviewManagement from '@/components/admin/ReviewManagement';
+import ServiceManagement from '@/components/admin/ServiceManagement';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { LayoutDashboard, FileText, MessageSquare } from 'lucide-react';
+import { LayoutDashboard, FileText, MessageSquare, Building } from 'lucide-react';
 
 const AdminDashboard = () => {
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -19,6 +20,14 @@ const AdminDashboard = () => {
         >
           <LayoutDashboard className="mr-2 h-4 w-4" />
           Dashboard
+        </Button>
+        <Button
+          variant={activeTab === 'services' ? 'secondary' : 'ghost'}
+          onClick={() => setActiveTab('services')}
+          className="justify-start"
+        >
+          <Building className="mr-2 h-4 w-4" />
+          Services
         </Button>
         <Button
           variant={activeTab === 'reviews' ? 'secondary' : 'ghost'}
@@ -52,6 +61,7 @@ const AdminDashboard = () => {
             </CardContent>
           </Card>
         )}
+        {activeTab === 'services' && <ServiceManagement />}
         {activeTab === 'reviews' && <ReviewManagement />}
         {activeTab === 'estimates' && (
           <Card>

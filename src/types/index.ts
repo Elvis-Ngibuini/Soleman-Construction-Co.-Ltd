@@ -8,3 +8,10 @@ export interface Review {
   createdAt: Timestamp;
   userId: string;
 }
+
+export interface Service {
+  id: string;
+  name: string;
+  description: string;
+  icon: string;
+}
