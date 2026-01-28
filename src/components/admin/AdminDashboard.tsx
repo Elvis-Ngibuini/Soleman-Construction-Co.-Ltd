@@ -5,8 +5,9 @@ import { Button } from '@/components/ui/button';
 import ReviewManagement from '@/components/admin/ReviewManagement';
 import ServiceManagement from '@/components/admin/ServiceManagement';
 import EstimateRequestManagement from '@/components/admin/EstimateRequestManagement';
+import UserManagement from '@/components/admin/UserManagement';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { LayoutDashboard, FileText, MessageSquare, Building } from 'lucide-react';
+import { LayoutDashboard, FileText, MessageSquare, Building, Users } from 'lucide-react';
 
 const AdminDashboard = () => {
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -46,6 +47,14 @@ const AdminDashboard = () => {
           <FileText className="mr-2 h-4 w-4" />
           Estimate Requests
         </Button>
+        <Button
+          variant={activeTab === 'users' ? 'secondary' : 'ghost'}
+          onClick={() => setActiveTab('users')}
+          className="justify-start"
+        >
+          <Users className="mr-2 h-4 w-4" />
+          Users
+        </Button>
       </nav>
 
       <div className="grid gap-6">
@@ -65,6 +74,7 @@ const AdminDashboard = () => {
         {activeTab === 'services' && <ServiceManagement />}
         {activeTab === 'reviews' && <ReviewManagement />}
         {activeTab === 'estimates' && <EstimateRequestManagement />}
+        {activeTab === 'users' && <UserManagement />}
       </div>
     </div>
   );

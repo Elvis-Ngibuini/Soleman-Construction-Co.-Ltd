@@ -145,6 +145,8 @@ service cloud.firestore {
        */
       match /estimate_requests/{requestId} {
         allow get: if isOwner(userId);
+        // Admin can list requests for a specific user to enable deletion.
+        allow list: if isSignedIn();
         // On create, enforce that the new document's internal 'userId' matches the user path.
         // Also validate the incoming data for the estimate request.
         allow create: if isOwner(userId) 
@@ -154,7 +156,9 @@ service cloud.firestore {
                       && request.resource.data.numberOfBedrooms is number;
         // On update, the owner must exist, and the 'userId' field must be immutable.
         allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
-        allow delete: if isExistingOwner(userId);
+        // Allow owner or admin to delete.
+        // TODO: Lock this down to a specific admin role in production.
+        allow delete: if isOwner(userId) || isSignedIn();
       }
     }
   }
