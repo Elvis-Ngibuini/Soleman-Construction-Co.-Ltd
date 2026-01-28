@@ -45,7 +45,7 @@ type UserSummary = {
 };
 
 const UserManagement = () => {
-  const { firestore, auth } = useFirebase();
+  const { firestore, auth, user, isUserLoading: isUserLoadingAuth } = useFirebase();
   const { toast } = useToast();
   const [userToDelete, setUserToDelete] = useState<UserSummary | null>(null);
 
@@ -56,9 +56,9 @@ const UserManagement = () => {
   const { data: reviews, isLoading: isLoadingReviews } = useCollection<Review>(reviewsQuery);
 
   const requestsQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
+    if (!firestore || !user) return null;
     return query(collectionGroup(firestore, 'estimate_requests'));
-  }, [firestore]);
+  }, [firestore, user]);
   const { data: requests, isLoading: isLoadingRequests } = useCollection<ConstructionEstimateRequest>(requestsQuery);
 
   const users = useMemo(() => {
@@ -102,7 +102,7 @@ const UserManagement = () => {
         .sort((a, b) => (b.lastActivity?.getTime() ?? 0) - (a.lastActivity?.getTime() ?? 0));
   }, [reviews, requests]);
 
-  const isLoading = isLoadingReviews || isLoadingRequests;
+  const isLoading = isLoadingReviews || isLoadingRequests || isUserLoadingAuth;
 
   const handleDeleteRequest = (user: UserSummary) => {
     setUserToDelete(user);

@@ -16,17 +16,17 @@ import { format } from 'date-fns';
 import { Skeleton } from '../ui/skeleton';
 
 const EstimateRequestManagement = () => {
-  const { firestore } = useFirebase();
+  const { firestore, user, isUserLoading } = useFirebase();
 
   const requestsQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
+    if (!firestore || !user) return null;
     // Query the 'estimate_requests' collection group across all users
     return query(collectionGroup(firestore, 'estimate_requests'), orderBy('requestDate', 'desc'));
-  }, [firestore]);
+  }, [firestore, user]);
 
   const { data: requests, isLoading, error } = useCollection<ConstructionEstimateRequest>(requestsQuery);
 
-  if (isLoading) {
+  if (isLoading || isUserLoading) {
     return (
         <Card>
             <CardHeader>
