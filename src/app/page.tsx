@@ -1,3 +1,21 @@
+import Header from '@/components/layout/Header';
+import Footer from '@/components/layout/Footer';
+import HeroSection from '@/components/home/HeroSection';
+import ServicesSection from '@/components/home/ServicesSection';
+import RoadmapSection from '@/components/home/RoadmapSection';
+import QuickQuote from '@/components/home/QuickQuote';
+
 export default function Home() {
-  return <></>;
+  return (
+    <div className="flex flex-col min-h-screen">
+      <Header />
+      <main className="flex-grow">
+        <HeroSection />
+        <ServicesSection />
+        <RoadmapSection />
+      </main>
+      <QuickQuote />
+      <Footer />
+    </div>
+  );
 }

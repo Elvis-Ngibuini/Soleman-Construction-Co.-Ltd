@@ -1,3 +1,16 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "blueprint",
+      "description": "An architectural blueprint of a modern house.",
+      "imageUrl": "https://images.unsplash.com/photo-1721244653652-268631ec049a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxibHVlcHJpbnQlMjBhcmNoaXRlY3R1cmFsfGVufDB8fHx8MTc2OTYwODQwNnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "blueprint architectural"
+    },
+    {
+      "id": "real_estate",
+      "description": "A finished modern house based on a blueprint.",
+      "imageUrl": "https://images.unsplash.com/photo-1613977257363-707ba9348227?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxtb2Rlcm4lMjBob3VzZXxlbnwwfHx8fDE3Njk1NzY5NDF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "modern house"
+    }
+  ]
 }
