@@ -277,7 +277,7 @@ const HomepageManagement = () => {
             </div>
 
             <div className="flex justify-end pt-4">
-              <Button type="submit" disabled={isSubmitting}>
+              <Button type="submit" disabled={isSubmitting || isUploadingBlueprint || isUploadingReal}>
                 <Save className="mr-2" />
                 {isSubmitting ? 'Saving...' : 'Save Changes'}
               </Button>

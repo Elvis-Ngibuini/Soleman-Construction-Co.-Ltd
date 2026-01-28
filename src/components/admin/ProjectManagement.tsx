@@ -134,11 +134,10 @@ const ProjectManagement = () => {
         return;
     }
     
-    setIsUploading(true);
-
     let imageUrl = editingProject?.imageUrl;
 
     if (selectedFile) {
+        setIsUploading(true);
         const filePath = `projects/${Date.now()}_${selectedFile.name}`;
         const storageRef = ref(storage, filePath);
         const uploadTask = uploadBytesResumable(storageRef, selectedFile);
@@ -162,9 +161,8 @@ const ProjectManagement = () => {
             setIsUploading(false);
             return; // Stop submission on upload failure
         }
+        setIsUploading(false);
     }
-
-    setIsUploading(false);
 
     if (!imageUrl) {
         toast({ variant: 'destructive', title: 'Image Required', description: 'Please upload an image for the project.' });
@@ -299,16 +297,20 @@ const ProjectManagement = () => {
               <FormItem>
                 <FormLabel>Project Image</FormLabel>
                 <FormControl>
-                  <Input type="file" accept="image/*" onChange={handleFileChange} disabled={isUploading} />
+                  <Input type="file" accept="image/*" className="hidden" id="project-image-upload" onChange={handleFileChange} disabled={isUploading} />
                 </FormControl>
+                 <label htmlFor="project-image-upload" className="cursor-pointer">
+                    {imagePreview ? (
+                        <Image src={imagePreview} alt="Project preview" width={100} height={100} className="rounded-md object-cover" />
+                    ) : (
+                        <div className="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed rounded-lg">
+                           <Upload className="w-8 h-8 text-muted-foreground" />
+                           <span className="mt-2 text-sm text-muted-foreground">Click to upload</span>
+                        </div>
+                    )}
+                </label>
                 <FormMessage />
               </FormItem>
-
-              {imagePreview && (
-                <div className="mt-4">
-                  <Image src={imagePreview} alt="Project preview" width={100} height={100} className="rounded-md object-cover" />
-                </div>
-              )}
 
               {isUploading && <Progress value={uploadProgress} className="w-full mt-2" />}
 

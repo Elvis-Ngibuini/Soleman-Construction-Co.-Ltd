@@ -9,6 +9,7 @@ import {
   where,
   getDocs,
   writeBatch,
+  doc
 } from 'firebase/firestore';
 import { Review, ConstructionEstimateRequest } from '@/types';
 import {
@@ -129,7 +130,9 @@ const UserManagement = () => {
         const reviewSnapshots = await getDocs(reviewsToDeleteQuery);
         reviewSnapshots.forEach(doc => batch.delete(doc.ref));
 
-        const requestsToDeleteQuery = query(collection(firestore, `users/${userId}/estimate_requests`));
+        const userDocRef = doc(firestore, 'users', userId);
+        const requestsToDeleteQuery = query(collection(userDocRef, 'estimate_requests'));
+
         const requestSnapshots = await getDocs(requestsToDeleteQuery);
         requestSnapshots.forEach(doc => batch.delete(doc.ref));
 
