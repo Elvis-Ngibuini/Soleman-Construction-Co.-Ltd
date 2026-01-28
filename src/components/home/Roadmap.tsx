@@ -1,4 +1,4 @@
-import { FileText, DraftingCompass, CheckCircle, Shovel, KeyRound } from 'lucide-react';
+import { FileText, DraftingCompass, Stamp, Shovel, KeyRound } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 type RoadmapStep = {
@@ -21,7 +21,7 @@ const roadmapSteps: RoadmapStep[] = [
   {
     title: 'Approvals & Permits',
     description: 'We handle all necessary paperwork and acquire permits from local authorities.',
-    icon: CheckCircle,
+    icon: Stamp,
   },
   {
     title: 'Groundbreaking',
@@ -42,10 +42,10 @@ const Roadmap = () => {
       
       <div className="space-y-12">
         {roadmapSteps.map((step, index) => (
-          <div key={step.title} className="relative flex items-start gap-6">
-            <div className="relative z-10 flex h-12 w-12 items-center justify-center rounded-full bg-card shadow-md">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                <step.icon className="h-5 w-5" />
+          <div key={step.title} className="relative flex items-start gap-6 group">
+            <div className="relative z-10 flex h-12 w-12 items-center justify-center rounded-full bg-card border-2 border-primary shadow-md transition-all duration-300 group-hover:scale-110 group-hover:border-accent">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors duration-300 group-hover:bg-accent">
+                <step.icon className="h-5 w-5 transition-transform duration-300 group-hover:rotate-12" />
               </div>
             </div>
             <div className="pt-2">
