@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 const Footer = () => {
   return (
-    <footer id="contact" className="bg-primary text-primary-foreground">
+    <footer id="footer-contact" className="bg-primary text-primary-foreground">
       <div className="container mx-auto py-12 px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-sm">
           {/* Company Info */}
@@ -19,7 +19,7 @@ const Footer = () => {
 
           {/* Contact Info */}
           <div className="space-y-4">
-            <h4 className="font-headline text-lg font-semibold tracking-wider uppercase text-accent">Contact Us</h4>
+            <h4 className="font-headline text-lg font-semibold tracking-wider uppercase text-accent">Contact Info</h4>
             <ul className="space-y-3">
               <li className="flex items-start gap-3">
                 <MapPin className="h-5 w-5 mt-1 text-accent flex-shrink-0" />

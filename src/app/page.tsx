@@ -3,6 +3,7 @@ import Footer from '@/components/layout/Footer';
 import HeroSection from '@/components/home/HeroSection';
 import ServicesSection from '@/components/home/ServicesSection';
 import RoadmapSection from '@/components/home/RoadmapSection';
+import ContactSection from '@/components/home/ContactSection';
 import QuickQuote from '@/components/home/QuickQuote';
 
 export default function Home() {
@@ -13,6 +14,7 @@ export default function Home() {
         <HeroSection />
         <ServicesSection />
         <RoadmapSection />
+        <ContactSection />
       </main>
       <QuickQuote />
       <Footer />
