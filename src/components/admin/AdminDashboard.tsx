@@ -40,6 +40,7 @@ import {
 import Link from 'next/link';
 import { Button } from '../ui/button';
 import { Separator } from '../ui/separator';
+import AdminProfile from './AdminProfile';
 
 const AdminDashboard = () => {
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -118,6 +119,7 @@ const AdminDashboard = () => {
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
+          <AdminProfile />
           <Separator className="my-2" />
           <Button variant="ghost" className="w-full justify-start" asChild>
             <Link href="/">Back to Site</Link>
