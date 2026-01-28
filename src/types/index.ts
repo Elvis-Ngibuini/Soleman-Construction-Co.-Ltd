@@ -10,8 +10,17 @@ export interface Review {
 }
 
 export interface Service {
-  id: string;
+  id:string;
   name: string;
   description: string;
   icon: string;
+}
+
+export interface ConstructionEstimateRequest {
+  id: string;
+  plotSize: string;
+  location: string;
+  numberOfBedrooms: number;
+  requestDate: Timestamp;
+  userId: string;
 }

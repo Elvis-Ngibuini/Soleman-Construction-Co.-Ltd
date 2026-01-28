@@ -25,16 +25,20 @@ import {
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { FileText } from 'lucide-react';
+import { useFirebase, useUser, addDocumentNonBlocking, initiateAnonymousSignIn } from '@/firebase';
+import { collection, serverTimestamp } from 'firebase/firestore';
 
 const formSchema = z.object({
   plotSize: z.string().min(3, { message: 'Plot size is required.' }),
   location: z.string().min(3, { message: 'Location is required.' }),
-  bedrooms: z.coerce.number().min(1, { message: 'At least 1 bedroom is required.' }),
+  numberOfBedrooms: z.coerce.number().min(1, { message: 'At least 1 bedroom is required.' }),
 });
 
 const QuickQuote = () => {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
+  const { firestore, auth } = useFirebase();
+  const { user } = useUser();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -46,7 +50,24 @@ const QuickQuote = () => {
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
+    if (!auth || !firestore) {
+      toast({ variant: 'destructive', title: 'Error', description: 'Firebase is not properly configured.' });
+      return;
+    }
+
+    if (!user) {
+      initiateAnonymousSignIn(auth);
+      toast({ title: 'Please Sign In', description: 'To save your estimate request, we need to sign you in. Please submit your request again in a moment.' });
+      return;
+    }
+    
+    const requestsCollection = collection(firestore, 'users', user.uid, 'estimate_requests');
+    addDocumentNonBlocking(requestsCollection, {
+      ...values,
+      userId: user.uid,
+      requestDate: serverTimestamp(),
+    });
+
     toast({
       title: 'Estimate Request Sent!',
       description: "We've received your details and will get back to you shortly.",
@@ -104,7 +125,7 @@ const QuickQuote = () => {
             />
             <FormField
               control={form.control}
-              name="bedrooms"
+              name="numberOfBedrooms"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Number of Bedrooms</FormLabel>

@@ -115,6 +115,19 @@ service cloud.firestore {
     }
 
     // ------------------------------------------------------------------------
+    // Collection Group Queries for Admin Panel
+    // ------------------------------------------------------------------------
+
+    /**
+     * @description Allows a collection group query on 'estimate_requests' for the admin dashboard.
+     * WARNING: This currently allows any signed-in user to see all estimate requests.
+     * This should be replaced with a proper admin check (e.g., custom claims) in a production environment.
+     */
+    match /{path=**}/estimate_requests/{requestId} {
+      allow list: if isSignedIn();
+    }
+
+    // ------------------------------------------------------------------------
     // User-Specific Data
     // ------------------------------------------------------------------------
 
@@ -131,9 +144,14 @@ service cloud.firestore {
        * @path /users/{userId}/estimate_requests/{requestId}
        */
       match /estimate_requests/{requestId} {
-        allow get, list: if isOwner(userId);
+        allow get: if isOwner(userId);
         // On create, enforce that the new document's internal 'userId' matches the user path.
-        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+        // Also validate the incoming data for the estimate request.
+        allow create: if isOwner(userId) 
+                      && request.resource.data.userId == userId
+                      && request.resource.data.plotSize is string
+                      && request.resource.data.location is string
+                      && request.resource.data.numberOfBedrooms is number;
         // On update, the owner must exist, and the 'userId' field must be immutable.
         allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
         allow delete: if isExistingOwner(userId);

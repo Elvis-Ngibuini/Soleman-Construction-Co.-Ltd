@@ -22,13 +22,18 @@
           "type": "string",
           "description": "The date and time the estimate request was submitted.",
           "format": "date-time"
+        },
+        "userId": {
+            "type": "string",
+            "description": "The UID of the user who submitted the request."
         }
       },
       "required": [
         "plotSize",
         "location",
         "numberOfBedrooms",
-        "requestDate"
+        "requestDate",
+        "userId"
       ]
     },
     "ImageComparison": {

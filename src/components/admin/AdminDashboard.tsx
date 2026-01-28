@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import ReviewManagement from '@/components/admin/ReviewManagement';
 import ServiceManagement from '@/components/admin/ServiceManagement';
+import EstimateRequestManagement from '@/components/admin/EstimateRequestManagement';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { LayoutDashboard, FileText, MessageSquare, Building } from 'lucide-react';
 
@@ -63,19 +64,7 @@ const AdminDashboard = () => {
         )}
         {activeTab === 'services' && <ServiceManagement />}
         {activeTab === 'reviews' && <ReviewManagement />}
-        {activeTab === 'estimates' && (
-          <Card>
-            <CardHeader>
-              <CardTitle>Estimate Requests</CardTitle>
-              <CardDescription>
-                Manage all user-submitted construction estimate requests.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p>Estimate request management is not yet implemented.</p>
-            </CardContent>
-          </Card>
-        )}
+        {activeTab === 'estimates' && <EstimateRequestManagement />}
       </div>
     </div>
   );
