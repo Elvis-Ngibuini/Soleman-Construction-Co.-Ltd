@@ -1,86 +1,54 @@
 "use client";
 
-import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { DraftingCompass, Ruler, HardHat, Hammer } from 'lucide-react';
+import { DraftingCompass, HardHat, Paintbrush, Home } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-const servicesData = {
-  architecture: {
-    title: 'Architecture & Design',
-    Icon: DraftingCompass,
-    items: ['Conceptual Design', '3D Visualization', 'Structural Engineering', 'Permit Acquisition'],
-    bgColor: 'bg-primary',
-    textColor: 'text-primary-foreground',
-  },
-  construction: {
-    title: 'Construction & Execution',
-    Icon: Hammer,
-    items: ['Project Management', 'Quality Craftsmanship', 'Site Supervision', 'Turnkey Handover'],
-    bgColor: 'bg-card',
-    textColor: 'text-card-foreground',
-  },
+type Service = {
+  icon: LucideIcon;
+  title: string;
+  description: string;
 };
 
-type ServicePanelProps = {
-    side: 'architecture' | 'construction';
-    service: {
-        title: string;
-        Icon: LucideIcon;
-        items: string[];
-        bgColor: string;
-        textColor: string;
-    };
-    hover: string | null;
-    setHover: (side: string | null) => void;
-}
-
-const ServicePanel = ({ side, service, hover, setHover }: ServicePanelProps) => {
-  const isHovered = hover === side;
-  const otherSideHovered = hover !== null && hover !== side;
-
-  return (
-    <motion.div
-      className={`relative p-8 md:p-12 flex flex-col justify-center items-start overflow-hidden ${service.bgColor} ${service.textColor}`}
-      onHoverStart={() => setHover(side)}
-      onHoverEnd={() => setHover(null)}
-      animate={{ width: isHovered ? '70%' : otherSideHovered ? '30%' : '50%' }}
-      transition={{ type: 'spring', stiffness: 200, damping: 30 }}
-    >
-      <div className="relative z-10 w-full">
-        <service.Icon className="h-12 w-12 text-accent mb-4" />
-        <h3 className="font-headline text-2xl md:text-3xl font-bold">{service.title}</h3>
-        <motion.ul 
-            className="mt-6 space-y-3"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: isHovered || hover === null ? 1 : 0 }}
-            transition={{ duration: 0.3, delay: isHovered ? 0.2 : 0 }}
-        >
-          {service.items.map((item: string) => (
-            <li key={item} className="flex items-center gap-3">
-              {side === 'architecture' ? <Ruler className="w-5 h-5 text-accent" /> : <HardHat className="w-5 h-5 text-accent" />}
-              <span className="text-base">{item}</span>
-            </li>
-          ))}
-        </motion.ul>
-      </div>
-       <motion.div 
-        className={`absolute inset-0 ${service.bgColor}`} 
-        initial={{opacity: 0}} 
-        animate={{opacity: otherSideHovered ? 0.7 : 0}}
-        transition={{ duration: 0.3 }}
-      />
-    </motion.div>
-  );
-};
+const services: Service[] = [
+  {
+    icon: DraftingCompass,
+    title: "Architectural Design",
+    description: "From initial concepts and 3D models to detailed blueprints, we bring your vision to life with precision and creativity.",
+  },
+  {
+    icon: HardHat,
+    title: "General Contracting",
+    description: "Our team manages every aspect of construction, ensuring quality craftsmanship, on-time delivery, and budget adherence.",
+  },
+  {
+    icon: Paintbrush,
+    title: "Renovations & Remodeling",
+    description: "Transform your existing space. We handle everything from small updates to complete overhauls with minimal disruption.",
+  },
+  {
+    icon: Home,
+    title: "Turnkey Projects",
+    description: "A complete 'plot-to-keys' solution. We manage design, approvals, construction, and finishing for a hassle-free experience.",
+  },
+];
 
 const ServicesSplit = () => {
-  const [hoveredPanel, setHoveredPanel] = useState<string | null>(null);
-
   return (
-    <div className="flex flex-col md:flex-row w-full min-h-[60vh] rounded-lg shadow-2xl overflow-hidden">
-      <ServicePanel side="architecture" service={servicesData.architecture} hover={hoveredPanel} setHover={setHoveredPanel} />
-      <ServicePanel side="construction" service={servicesData.construction} hover={hoveredPanel} setHover={setHoveredPanel} />
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+      {services.map((service) => (
+        <Card key={service.title} className="flex flex-col text-center items-center bg-card hover:shadow-xl transition-shadow duration-300 rounded-lg">
+          <CardHeader>
+            <div className="bg-primary/10 rounded-full p-4 inline-block">
+              <service.icon className="w-8 h-8 text-primary" />
+            </div>
+          </CardHeader>
+          <CardContent>
+            <CardTitle className="font-headline text-xl mb-2">{service.title}</CardTitle>
+            <p className="text-muted-foreground text-sm">{service.description}</p>
+          </CardContent>
+        </Card>
+      ))}
     </div>
   );
 };
