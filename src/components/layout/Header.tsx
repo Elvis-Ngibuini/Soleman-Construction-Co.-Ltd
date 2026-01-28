@@ -20,6 +20,7 @@ const Header = () => {
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-8">
             <Link href="#services" className="font-medium hover:text-accent transition-colors">Services</Link>
+            <Link href="#projects" className="font-medium hover:text-accent transition-colors">Projects</Link>
             <Link href="#process" className="font-medium hover:text-accent transition-colors">Our Process</Link>
             <Link href="#contact" className="font-medium hover:text-accent transition-colors">Contact</Link>
           </nav>
@@ -37,6 +38,9 @@ const Header = () => {
                 <nav className="flex flex-col space-y-8 pt-20 text-lg">
                   <SheetClose asChild>
                     <Link href="#services" className="font-medium hover:text-accent transition-colors text-center">Services</Link>
+                  </SheetClose>
+                  <SheetClose asChild>
+                    <Link href="#projects" className="font-medium hover:text-accent transition-colors text-center">Projects</Link>
                   </SheetClose>
                   <SheetClose asChild>
                     <Link href="#process" className="font-medium hover:text-accent transition-colors text-center">Our Process</Link>
