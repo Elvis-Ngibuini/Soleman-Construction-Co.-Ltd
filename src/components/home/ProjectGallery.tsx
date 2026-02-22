@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from 'next/image';
@@ -33,28 +34,40 @@ const DUMMY_PROJECTS: Project[] = [
     title: 'The Azure Villa, Karen',
     description: 'A masterpiece of tropical modernism, featuring cantilevered terraces and integrated infinity pools. Designed for seamless indoor-outdoor living, this residence utilizes sustainable materials and cutting-edge cooling systems. The architectural language speaks to the surrounding lush landscapes of Karen.',
     imageUrl: getPlaceholderById('project_villa')?.imageUrl || '',
-    imageHint: 'luxury villa'
+    imageHint: 'luxury villa',
+    location: 'Karen, Nairobi',
+    timeline: '18 Months',
+    status: 'Handed Over'
   },
   {
     id: 'p2',
     title: 'Onyx Corporate Hub',
     description: 'A state-of-the-art commercial landmark in Westlands, defined by its sustainable glass facade and gold-standard energy efficiency. This project redefined the Nairobi skyline with its bold geometric form and luxury amenities, providing a 21st-century workspace for global enterprises.',
     imageUrl: getPlaceholderById('project_office')?.imageUrl || '',
-    imageHint: 'modern office'
+    imageHint: 'modern office',
+    location: 'Westlands, Nairobi',
+    timeline: '24 Months',
+    status: 'Completed'
   },
   {
     id: 'p3',
     title: 'The Penthouse Suite',
     description: 'An ultra-luxury interior renovation in Riverside, showcasing bespoke marble work, custom lighting, and automated systems. Every detail was curated to provide a sanctuary of sophistication above the city, blending minimalist aesthetics with peak functional luxury.',
     imageUrl: getPlaceholderById('project_penthouse')?.imageUrl || '',
-    imageHint: 'luxury interior'
+    imageHint: 'luxury interior',
+    location: 'Riverside, Nairobi',
+    timeline: '8 Months',
+    status: 'Handed Over'
   },
   {
     id: 'p4',
     title: 'Serengeti Ridge Resort',
     description: 'Boutique hospitality architecture that harmonizes organic materials with high-end luxury living. This retreat offers an unparalleled connection to nature without compromising on modern comforts, featuring expansive glass walls and native stone construction.',
     imageUrl: getPlaceholderById('project_resort')?.imageUrl || '',
-    imageHint: 'boutique resort'
+    imageHint: 'boutique resort',
+    location: 'Naivasha, Kenya',
+    timeline: '36 Months',
+    status: 'Grand Opening'
   }
 ];
 
@@ -176,7 +189,7 @@ const ProjectGallery = () => {
                    <Separator orientation="vertical" className="h-3 bg-border" />
                    <div className="text-muted-foreground text-[10px] font-medium flex items-center gap-1">
                       <MapPin className="w-3 h-3" />
-                      Nairobi, Kenya
+                      {selectedProject?.location || 'Nairobi, Kenya'}
                    </div>
                 </div>
               </DialogHeader>
@@ -191,14 +204,14 @@ const ProjectGallery = () => {
                       <Calendar className="w-3 h-3 text-accent" />
                       Timeline
                    </div>
-                   <div className="text-sm text-muted-foreground">18 Months Completion</div>
+                   <div className="text-sm text-muted-foreground">{selectedProject?.timeline || 'Contact for details'}</div>
                 </div>
                 <div className="space-y-1">
                    <div className="flex items-center gap-2 text-xs font-bold text-primary uppercase tracking-wider">
                       <CheckCircle2 className="w-3 h-3 text-accent" />
                       Status
                    </div>
-                   <div className="text-sm text-muted-foreground">Handed Over</div>
+                   <div className="text-sm text-muted-foreground">{selectedProject?.status || 'Active'}</div>
                 </div>
               </div>
 

@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as z from 'zod';
@@ -16,6 +17,10 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { Send } from 'lucide-react';
+import { useDoc, useFirebase, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
+import { HomePageContent } from '@/types';
+import { Skeleton } from '../ui/skeleton';
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -25,7 +30,18 @@ const formSchema = z.object({
 });
 
 const ContactSection = () => {
+  const { firestore } = useFirebase();
   const { toast } = useToast();
+
+  const homeContentRef = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return doc(firestore, 'site_content', 'home');
+  }, [firestore]);
+
+  const { data: homeContent, isLoading } = useDoc<HomePageContent>(homeContentRef);
+
+  const headline = homeContent?.contactHeadline || 'Get in Touch';
+  const subheadline = homeContent?.contactSubheadline || 'Have a question or a project in mind? Drop us a line. We\'d love to hear from you.';
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -50,12 +66,21 @@ const ContactSection = () => {
     <section id="contact" className="py-20 md:py-32 bg-primary/5">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
-          <h2 className="font-headline text-3xl md:text-4xl font-bold text-primary">
-            Get in Touch
-          </h2>
-          <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
-            Have a question or a project in mind? Drop us a line. We'd love to hear from you.
-          </p>
+          {isLoading ? (
+            <div className="space-y-4 max-w-2xl mx-auto">
+              <Skeleton className="h-10 w-1/2 mx-auto" />
+              <Skeleton className="h-20 w-3/4 mx-auto" />
+            </div>
+          ) : (
+            <>
+              <h2 className="font-headline text-3xl md:text-4xl font-bold text-primary">
+                {headline}
+              </h2>
+              <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
+                {subheadline}
+              </p>
+            </>
+          )}
         </div>
         <div className="max-w-2xl mx-auto bg-card p-8 rounded-lg shadow-lg">
           <Form {...form}>

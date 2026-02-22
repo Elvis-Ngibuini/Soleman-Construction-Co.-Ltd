@@ -1,3 +1,4 @@
+
 import type { Timestamp } from 'firebase/firestore';
 
 export interface Review {
@@ -22,6 +23,9 @@ export interface Project {
   description: string;
   imageUrl: string;
   imageHint: string;
+  location?: string;
+  status?: string;
+  timeline?: string;
 }
 
 export interface ConstructionEstimateRequest {
@@ -46,4 +50,15 @@ export interface HomePageContent {
   heroSubheadline: string;
   heroBlueprintImageUrl: string;
   heroRealImageUrl: string;
+  // Section text
+  servicesHeadline?: string;
+  servicesSubheadline?: string;
+  projectsHeadline?: string;
+  projectsSubheadline?: string;
+  roadmapHeadline?: string;
+  roadmapSubheadline?: string;
+  reviewsHeadline?: string;
+  reviewsSubheadline?: string;
+  contactHeadline?: string;
+  contactSubheadline?: string;
 }

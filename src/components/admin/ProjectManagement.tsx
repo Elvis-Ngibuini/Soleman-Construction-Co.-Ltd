@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -56,6 +57,9 @@ const formSchema = z.object({
   title: z.string().min(3, { message: 'Project title must be at least 3 characters.' }),
   description: z.string().min(10, { message: 'Description must be at least 10 characters.' }),
   imageHint: z.string().optional(),
+  location: z.string().optional(),
+  status: z.string().optional(),
+  timeline: z.string().optional(),
 });
 
 const ProjectManagement = () => {
@@ -74,7 +78,7 @@ const ProjectManagement = () => {
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: { title: '', description: '', imageHint: '' },
+    defaultValues: { title: '', description: '', imageHint: '', location: '', status: '', timeline: '' },
   });
 
   const projectsQuery = useMemoFirebase(() => {
@@ -85,7 +89,7 @@ const ProjectManagement = () => {
   const { data: projects, isLoading, error } = useCollection<Project>(projectsQuery);
   
   const resetFormState = () => {
-    form.reset({ title: '', description: '', imageHint: '' });
+    form.reset({ title: '', description: '', imageHint: '', location: '', status: '', timeline: '' });
     setEditingProject(null);
     setIsUploading(false);
     setUploadProgress(0);
@@ -101,7 +105,14 @@ const ProjectManagement = () => {
   const handleEdit = (project: Project) => {
     resetFormState();
     setEditingProject(project);
-    form.reset(project);
+    form.reset({
+      title: project.title,
+      description: project.description,
+      imageHint: project.imageHint || '',
+      location: project.location || '',
+      status: project.status || '',
+      timeline: project.timeline || '',
+    });
     if(project.imageUrl) {
       setImagePreview(project.imageUrl);
     }
@@ -159,7 +170,7 @@ const ProjectManagement = () => {
             });
         } catch (error) {
             setIsUploading(false);
-            return; // Stop submission on upload failure
+            return; 
         }
         setIsUploading(false);
     }
@@ -213,7 +224,7 @@ const ProjectManagement = () => {
               <TableRow>
                 <TableHead className="w-[80px]">Image</TableHead>
                 <TableHead>Title</TableHead>
-                <TableHead>Description</TableHead>
+                <TableHead>Location</TableHead>
                 <TableHead className="text-right w-[120px]">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -234,7 +245,7 @@ const ProjectManagement = () => {
                       <Image src={project.imageUrl} alt={project.title} width={64} height={64} className="rounded-md object-cover" />
                     </TableCell>
                     <TableCell className="font-medium">{project.title}</TableCell>
-                    <TableCell className="text-muted-foreground">{project.description}</TableCell>
+                    <TableCell className="text-muted-foreground">{project.location || 'N/A'}</TableCell>
                     <TableCell className="text-right">
                       <Button variant="ghost" size="icon" onClick={() => handleEdit(project)}>
                         <Edit className="h-4 w-4" />
@@ -261,7 +272,7 @@ const ProjectManagement = () => {
       </CardContent>
 
       <Dialog open={dialogOpen} onOpenChange={(isOpen) => { if (!isUploading) setDialogOpen(isOpen) }}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-2xl overflow-y-auto max-h-[90vh]">
           <DialogHeader>
             <DialogTitle className="font-headline text-2xl">
               {editingProject ? 'Edit Project' : 'Add New Project'}
@@ -272,59 +283,102 @@ const ProjectManagement = () => {
           </DialogHeader>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
-              <FormField
-                control={form.control}
-                name="title"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Project Title</FormLabel>
-                    <FormControl><Input placeholder="e.g., Luxury Villa, Kileleshwa" {...field} disabled={isUploading} /></FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="title"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Project Title</FormLabel>
+                      <FormControl><Input placeholder="e.g., Luxury Villa, Karen" {...field} disabled={isUploading} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="location"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Location</FormLabel>
+                      <FormControl><Input placeholder="e.g., Karen, Nairobi" {...field} disabled={isUploading} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                 <FormField
+                  control={form.control}
+                  name="status"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Status</FormLabel>
+                      <FormControl><Input placeholder="e.g., Handed Over" {...field} disabled={isUploading} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                 <FormField
+                  control={form.control}
+                  name="timeline"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Timeline</FormLabel>
+                      <FormControl><Input placeholder="e.g., 18 Months" {...field} disabled={isUploading} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
               <FormField
                 control={form.control}
                 name="description"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Description</FormLabel>
-                    <FormControl><Textarea placeholder="Describe the project..." {...field} disabled={isUploading} /></FormControl>
+                    <FormLabel>Full Description</FormLabel>
+                    <FormControl><Textarea placeholder="Describe the project's features, scale, and architectural significance..." className="min-h-[120px]" {...field} disabled={isUploading} /></FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              <FormItem>
-                <FormLabel>Project Image</FormLabel>
-                <FormControl>
-                  <Input type="file" accept="image/*" className="hidden" id="project-image-upload" onChange={handleFileChange} disabled={isUploading} />
-                </FormControl>
-                 <label htmlFor="project-image-upload" className="cursor-pointer">
-                    {imagePreview ? (
-                        <Image src={imagePreview} alt="Project preview" width={100} height={100} className="rounded-md object-cover" />
-                    ) : (
-                        <div className="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed rounded-lg">
-                           <Upload className="w-8 h-8 text-muted-foreground" />
-                           <span className="mt-2 text-sm text-muted-foreground">Click to upload</span>
-                        </div>
-                    )}
-                </label>
-                <FormMessage />
-              </FormItem>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormItem>
+                  <FormLabel>Project Image</FormLabel>
+                  <FormControl>
+                    <Input type="file" accept="image/*" className="hidden" id="project-image-upload" onChange={handleFileChange} disabled={isUploading} />
+                  </FormControl>
+                  <label htmlFor="project-image-upload" className="cursor-pointer block">
+                      {imagePreview ? (
+                          <div className="relative aspect-video w-full rounded-md overflow-hidden border">
+                            <Image src={imagePreview} alt="Project preview" fill className="object-cover" />
+                          </div>
+                      ) : (
+                          <div className="flex flex-col items-center justify-center w-full aspect-video border-2 border-dashed rounded-lg">
+                            <Upload className="w-8 h-8 text-muted-foreground" />
+                            <span className="mt-2 text-sm text-muted-foreground">Click to upload cover photo</span>
+                          </div>
+                      )}
+                  </label>
+                  <FormMessage />
+                </FormItem>
+
+                <FormField
+                  control={form.control}
+                  name="imageHint"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Image AI Keywords (optional)</FormLabel>
+                      <FormControl><Input placeholder="e.g., luxury villa modern" {...field} disabled={isUploading} /></FormControl>
+                      <FormDescription>Help search for similar stock images if needed.</FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
 
               {isUploading && <Progress value={uploadProgress} className="w-full mt-2" />}
 
-               <FormField
-                control={form.control}
-                name="imageHint"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Image Hint (for AI search)</FormLabel>
-                    <FormControl><Input placeholder="e.g., luxury villa" {...field} disabled={isUploading} /></FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
               <DialogFooter className="pt-4">
                 <Button type="submit" className="w-full" disabled={isUploading}>
                     {isUploading ? `Uploading... ${Math.round(uploadProgress)}%` : editingProject ? 'Save Changes' : 'Create Project'}
