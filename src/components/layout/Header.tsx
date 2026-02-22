@@ -6,6 +6,10 @@ import { Sheet, SheetContent, SheetTrigger, SheetClose } from '@/components/ui/s
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 
+/**
+ * The primary navigation header for the application.
+ * Features a responsive design with a desktop navbar and a mobile side-sheet menu.
+ */
 const Header = () => {
   const [isMounted, setIsMounted] = useState(false);
 
@@ -77,8 +81,8 @@ const Header = () => {
                       ))}
                     </nav>
                     <div className="mt-auto px-4">
-                      <Button className="w-full bg-accent hover:bg-accent/90 text-white font-headline">
-                        Get a Consultation
+                      <Button className="w-full bg-accent hover:bg-accent/90 text-white font-headline" asChild>
+                         <Link href="#contact">Get a Consultation</Link>
                       </Button>
                     </div>
                   </div>
