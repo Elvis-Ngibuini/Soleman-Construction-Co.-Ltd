@@ -45,7 +45,7 @@ const QuickQuote = () => {
     defaultValues: {
       plotSize: '',
       location: '',
-      bedrooms: 1,
+      numberOfBedrooms: 1,
     },
   });
 
@@ -82,7 +82,7 @@ const QuickQuote = () => {
         <Button
           size="lg"
           variant="default"
-          className="fixed bottom-6 right-6 h-16 w-16 bg-accent hover:bg-accent/90 rounded-full shadow-2xl md:w-auto md:h-12 md:rounded-lg animate-pulse"
+          className="fixed bottom-6 right-6 h-16 w-16 bg-accent hover:bg-accent/90 rounded-full shadow-2xl md:w-auto md:h-12 md:rounded-lg animate-pulse z-40"
         >
           <FileText className="h-6 w-6 md:mr-2" />
           <span className="hidden md:inline font-headline">Get an Estimate</span>

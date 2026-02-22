@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
@@ -104,8 +103,8 @@ const HomepageManagement = () => {
         ...defaultValues,
         ...homeContent,
       });
-      setBlueprintPreview(homeContent.heroBlueprintImageUrl);
-      setRealImagePreview(homeContent.heroRealImageUrl);
+      setBlueprintPreview(homeContent.heroBlueprintImageUrl || null);
+      setRealImagePreview(homeContent.heroRealImageUrl || null);
     }
   }, [homeContent, form]);
 
