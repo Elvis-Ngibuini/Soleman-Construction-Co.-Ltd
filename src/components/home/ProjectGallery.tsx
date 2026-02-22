@@ -7,6 +7,37 @@ import { collection, query, orderBy } from 'firebase/firestore';
 import { Project } from '@/types';
 import { Skeleton } from '../ui/skeleton';
 
+const DUMMY_PROJECTS: Project[] = [
+  {
+    id: 'p1',
+    title: 'Luxury Villa, Karen',
+    description: 'A 6-bedroom masterpiece blending contemporary design with tropical elegance.',
+    imageUrl: 'https://picsum.photos/seed/villa1/800/600',
+    imageHint: 'luxury villa'
+  },
+  {
+    id: 'p2',
+    title: 'Modern Office Hub, Westlands',
+    description: 'A sustainable commercial space with cutting-edge architectural features.',
+    imageUrl: 'https://picsum.photos/seed/office1/800/600',
+    imageHint: 'modern glass building'
+  },
+  {
+    id: 'p3',
+    title: 'The Penthouse, Riverside',
+    description: 'Exquisite interior craftsmanship meets panoramic city views.',
+    imageUrl: 'https://picsum.photos/seed/penthouse1/800/600',
+    imageHint: 'luxury interior design'
+  },
+  {
+    id: 'p4',
+    title: 'Boutique Resort, Naivasha',
+    description: 'Harmonizing luxury hospitality with the natural Rift Valley landscape.',
+    imageUrl: 'https://picsum.photos/seed/resort1/800/600',
+    imageHint: 'boutique hotel architecture'
+  }
+];
+
 const ProjectGallery = () => {
   const { firestore } = useFirebase();
   
@@ -15,14 +46,16 @@ const ProjectGallery = () => {
     return query(collection(firestore, 'projects'), orderBy('title'));
   }, [firestore]);
 
-  const { data: projects, isLoading, error } = useCollection<Project>(projectsQuery);
+  const { data: dbProjects, isLoading, error } = useCollection<Project>(projectsQuery);
+
+  const projects = (dbProjects && dbProjects.length > 0) ? dbProjects : DUMMY_PROJECTS;
 
   if (isLoading) {
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
         {Array.from({ length: 4 }).map((_, i) => (
-          <Card key={i} className="overflow-hidden group rounded-lg shadow-lg">
-            <div className="relative h-80 w-full">
+          <Card key={i} className="overflow-hidden rounded-none border-none shadow-none">
+            <div className="relative h-96 w-full">
               <Skeleton className="w-full h-full" />
             </div>
           </Card>
@@ -32,28 +65,36 @@ const ProjectGallery = () => {
   }
 
   if (error) {
-    return <p className="text-destructive text-center">Could not load projects.</p>;
-  }
-  
-  if (!projects || projects.length === 0) {
-    return <p className="text-center text-muted-foreground">No projects to display yet.</p>;
+    return <p className="text-destructive text-center py-10 font-medium">Unable to load our portfolio at this time.</p>;
   }
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
       {projects.map((project: Project) => (
-        <Card key={project.id} className="overflow-hidden group rounded-lg shadow-lg hover:shadow-2xl transition-shadow duration-300">
-          <div className="relative h-80 w-full">
+        <Card 
+          key={project.id} 
+          className="overflow-hidden group rounded-none border-none shadow-xl hover:shadow-2xl transition-all duration-500 bg-transparent"
+        >
+          <div className="relative h-[28rem] w-full">
             <Image
               src={project.imageUrl}
-              alt={project.description}
+              alt={project.title}
               fill
-              className="object-cover transition-transform duration-300 group-hover:scale-105"
+              className="object-cover transition-transform duration-700 group-hover:scale-110"
               data-ai-hint={project.imageHint}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-            <div className="absolute bottom-0 left-0 p-6 text-white">
-              <h3 className="text-xl font-bold tracking-tight">{project.title}</h3>
+            {/* Elegant Gradient Overlay */}
+            <div className="absolute inset-0 bg-gradient-to-t from-primary/90 via-primary/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity duration-500" />
+            
+            {/* Content Container */}
+            <div className="absolute inset-0 p-8 flex flex-col justify-end transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+              <div className="w-10 h-0.5 bg-accent mb-4 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left" />
+              <h3 className="font-headline text-2xl font-bold text-white mb-2 leading-tight">
+                {project.title}
+              </h3>
+              <p className="text-white/70 text-sm line-clamp-2 opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-100 font-body">
+                {project.description}
+              </p>
             </div>
           </div>
         </Card>
