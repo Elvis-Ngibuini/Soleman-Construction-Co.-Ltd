@@ -81,28 +81,28 @@ const AddReview = () => {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button>
-          <MessageSquarePlus className="mr-2 h-4 w-4" />
-          Leave a Review
+        <Button size="lg" className="bg-accent hover:bg-accent/90 text-white font-headline shadow-lg transition-all hover:scale-105">
+          <MessageSquarePlus className="mr-2 h-5 w-5" />
+          Share Your Experience
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle className="font-headline text-2xl">Share Your Experience</DialogTitle>
-          <DialogDescription>
-            Your feedback helps us improve and informs other clients.
+          <DialogTitle className="font-headline text-3xl font-bold text-primary">Add a Testimonial</DialogTitle>
+          <DialogDescription className="text-lg">
+            Your feedback is invaluable to us and helps future clients understand the Soleman standard.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 py-6">
             <FormField
               control={form.control}
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Your Name</FormLabel>
+                  <FormLabel className="text-primary font-bold">Your Full Name</FormLabel>
                   <FormControl>
-                    <Input placeholder="John D." {...field} />
+                    <Input placeholder="e.g. John Doe" className="border-primary/10 focus:border-accent" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -113,9 +113,13 @@ const AddReview = () => {
               name="reviewText"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Your Review</FormLabel>
+                  <FormLabel className="text-primary font-bold">Your Experience</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="Tell us about your project..." {...field} />
+                    <Textarea 
+                      placeholder="Tell us about the project we completed for you..." 
+                      className="min-h-[120px] border-primary/10 focus:border-accent"
+                      {...field} 
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -126,16 +130,20 @@ const AddReview = () => {
               name="rating"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Your Rating</FormLabel>
+                  <FormLabel className="text-primary font-bold">Overall Rating</FormLabel>
                   <FormControl>
-                    <StarRating rating={field.value} onRatingChange={field.onChange} />
+                    <div className="bg-primary/5 p-4 rounded-lg flex justify-center">
+                      <StarRating rating={field.value} onRatingChange={field.onChange} size={32} />
+                    </div>
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
             <DialogFooter className="pt-4">
-              <Button type="submit" className="w-full">Submit Review</Button>
+              <Button type="submit" className="w-full h-12 text-lg font-headline bg-primary hover:bg-primary/90">
+                Submit Testimonial
+              </Button>
             </DialogFooter>
           </form>
         </Form>
