@@ -15,8 +15,9 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
-import { Maximize2, X } from 'lucide-react';
+import { Maximize2, MapPin, Calendar, CheckCircle2, ArrowRight } from 'lucide-react';
 import { Button } from '../ui/button';
+import { Separator } from '../ui/separator';
 
 /**
  * Helper to retrieve a placeholder image object by its ID from the central library.
@@ -30,28 +31,28 @@ const DUMMY_PROJECTS: Project[] = [
   {
     id: 'p1',
     title: 'The Azure Villa, Karen',
-    description: 'A masterpiece of tropical modernism, featuring cantilevered terraces and integrated infinity pools. Designed for seamless indoor-outdoor living, this residence utilizes sustainable materials and cutting-edge cooling systems.',
+    description: 'A masterpiece of tropical modernism, featuring cantilevered terraces and integrated infinity pools. Designed for seamless indoor-outdoor living, this residence utilizes sustainable materials and cutting-edge cooling systems. The architectural language speaks to the surrounding lush landscapes of Karen.',
     imageUrl: getPlaceholderById('project_villa')?.imageUrl || '',
     imageHint: 'luxury villa'
   },
   {
     id: 'p2',
     title: 'Onyx Corporate Hub',
-    description: 'A state-of-the-art commercial landmark in Westlands, defined by its sustainable glass facade and gold-standard energy efficiency. This project redefined the Nairobi skyline with its bold geometric form and luxury amenities.',
+    description: 'A state-of-the-art commercial landmark in Westlands, defined by its sustainable glass facade and gold-standard energy efficiency. This project redefined the Nairobi skyline with its bold geometric form and luxury amenities, providing a 21st-century workspace for global enterprises.',
     imageUrl: getPlaceholderById('project_office')?.imageUrl || '',
     imageHint: 'modern office'
   },
   {
     id: 'p3',
     title: 'The Penthouse Suite',
-    description: 'An ultra-luxury interior renovation in Riverside, showcasing bespoke marble work, custom lighting, and automated systems. Every detail was curated to provide a sanctuary of sophistication above the city.',
+    description: 'An ultra-luxury interior renovation in Riverside, showcasing bespoke marble work, custom lighting, and automated systems. Every detail was curated to provide a sanctuary of sophistication above the city, blending minimalist aesthetics with peak functional luxury.',
     imageUrl: getPlaceholderById('project_penthouse')?.imageUrl || '',
     imageHint: 'luxury interior'
   },
   {
     id: 'p4',
     title: 'Serengeti Ridge Resort',
-    description: 'Boutique hospitality architecture that harmonizes organic materials with high-end luxury living. This retreat offers an unparalleled connection to nature without compromising on modern comforts and architectural elegance.',
+    description: 'Boutique hospitality architecture that harmonizes organic materials with high-end luxury living. This retreat offers an unparalleled connection to nature without compromising on modern comforts, featuring expansive glass walls and native stone construction.',
     imageUrl: getPlaceholderById('project_resort')?.imageUrl || '',
     imageHint: 'boutique resort'
   }
@@ -98,7 +99,6 @@ const ProjectGallery = () => {
           className="relative overflow-hidden group rounded-none border-none shadow-2xl transition-all duration-700 bg-primary/10 cursor-pointer"
           onClick={() => setSelectedProject(project)}
         >
-          {/* Main Project Image with Parallax-like Zoom */}
           <div className="relative h-[32rem] w-full overflow-hidden">
             <Image
               src={project.imageUrl}
@@ -108,16 +108,12 @@ const ProjectGallery = () => {
               data-ai-hint={project.imageHint}
             />
             
-            {/* Sophisticated Dual Gradient Overlays */}
             <div className="absolute inset-0 bg-gradient-to-t from-primary via-primary/40 to-transparent opacity-60 group-hover:opacity-80 transition-opacity duration-500" />
             <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-primary/90 opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
             
-            {/* Elegant Accent Border (reveals on hover) */}
             <div className="absolute inset-4 border border-accent/30 opacity-0 group-hover:opacity-100 transition-all duration-700 scale-105 group-hover:scale-100" />
             
-            {/* Content Container */}
             <div className="absolute inset-0 p-10 flex flex-col justify-end transform translate-y-6 group-hover:translate-y-0 transition-transform duration-700 ease-out">
-              {/* Animated Gold Divider */}
               <div className="w-12 h-0.5 bg-accent mb-6 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-700 origin-left" />
               
               <h3 className="font-headline text-2xl md:text-3xl font-bold text-white mb-3 leading-tight tracking-tight">
@@ -128,7 +124,6 @@ const ProjectGallery = () => {
                 {project.description}
               </p>
               
-              {/* Subtle "View Project" CTA that appears on hover */}
               <div className="mt-8 flex items-center gap-2 text-accent text-[10px] font-bold uppercase tracking-[0.3em] opacity-0 group-hover:opacity-100 transition-opacity duration-700 delay-300">
                 Explore Project
                 <Maximize2 className="w-3 h-3" />
@@ -138,49 +133,74 @@ const ProjectGallery = () => {
         </Card>
       ))}
 
-      {/* Immersive Project Exploration Dialog */}
       <Dialog open={!!selectedProject} onOpenChange={(open) => !open && setSelectedProject(null)}>
-        <DialogContent className="max-w-6xl p-0 overflow-hidden bg-primary border-none shadow-2xl">
-          <div className="grid grid-cols-1 lg:grid-cols-2 h-full min-h-[500px]">
+        <DialogContent className="max-w-6xl p-0 overflow-hidden bg-background border-none shadow-2xl">
+          <div className="grid grid-cols-1 lg:grid-cols-2 h-full min-h-[600px]">
             {/* Image Section */}
-            <div className="relative w-full h-[400px] lg:h-full">
+            <div className="relative w-full h-[350px] lg:h-full">
               {selectedProject && (
-                <Image
-                  src={selectedProject.imageUrl}
-                  alt={selectedProject.title}
-                  fill
-                  className="object-cover"
-                  priority
-                />
+                <>
+                  <Image
+                    src={selectedProject.imageUrl}
+                    alt={selectedProject.title}
+                    fill
+                    className="object-cover"
+                    priority
+                  />
+                  <div className="absolute inset-0 bg-primary/20" />
+                </>
               )}
             </div>
 
             {/* Content Section */}
-            <div className="p-10 md:p-16 flex flex-col justify-center bg-primary text-primary-foreground relative">
+            <div className="p-8 md:p-12 lg:p-16 flex flex-col justify-start bg-white text-primary overflow-y-auto max-h-[90vh] lg:max-h-full">
               <DialogHeader className="mb-8">
                 <div className="w-16 h-1 bg-accent mb-8" />
-                <DialogTitle className="font-headline text-4xl md:text-5xl lg:text-6xl font-bold leading-tight tracking-tighter text-white">
+                <DialogTitle className="font-headline text-3xl md:text-4xl lg:text-5xl font-bold leading-tight tracking-tighter text-primary">
                   {selectedProject?.title}
                 </DialogTitle>
-                <div className="text-accent/80 font-bold uppercase tracking-[0.3em] text-[10px] mt-4">
-                  Architectural Landmark
+                <div className="flex items-center gap-4 mt-4">
+                   <div className="text-accent font-bold uppercase tracking-[0.2em] text-[10px]">
+                    Architectural Excellence
+                   </div>
+                   <Separator orientation="vertical" className="h-3 bg-border" />
+                   <div className="text-muted-foreground text-[10px] font-medium flex items-center gap-1">
+                      <MapPin className="w-3 h-3" />
+                      Nairobi, Kenya
+                   </div>
                 </div>
               </DialogHeader>
               
-              <DialogDescription className="text-lg md:text-xl text-primary-foreground/70 leading-relaxed font-body mb-12">
+              <DialogDescription className="text-base md:text-lg text-muted-foreground leading-relaxed font-body mb-10">
                 {selectedProject?.description}
               </DialogDescription>
 
-              <div className="flex flex-wrap gap-4 mt-auto">
-                <Button className="bg-accent hover:bg-accent/90 text-white font-headline h-12 px-8 text-lg rounded-none transition-all hover:scale-105">
+              <div className="grid grid-cols-2 gap-8 mb-12">
+                <div className="space-y-1">
+                   <div className="flex items-center gap-2 text-xs font-bold text-primary uppercase tracking-wider">
+                      <Calendar className="w-3 h-3 text-accent" />
+                      Timeline
+                   </div>
+                   <div className="text-sm text-muted-foreground">18 Months Completion</div>
+                </div>
+                <div className="space-y-1">
+                   <div className="flex items-center gap-2 text-xs font-bold text-primary uppercase tracking-wider">
+                      <CheckCircle2 className="w-3 h-3 text-accent" />
+                      Status
+                   </div>
+                   <div className="text-sm text-muted-foreground">Handed Over</div>
+                </div>
+              </div>
+
+              <div className="mt-auto pt-8 border-t border-border flex flex-wrap gap-4">
+                <Button className="bg-primary hover:bg-primary/90 text-white font-headline h-12 px-8 text-base rounded-none transition-all group">
                   Request Information
+                  <ArrowRight className="ml-2 w-4 h-4 transition-transform group-hover:translate-x-1" />
                 </Button>
-                <Button variant="outline" className="border-white/20 text-white hover:bg-white/10 font-headline h-12 px-8 text-lg rounded-none">
+                <Button variant="outline" className="border-primary/20 text-primary hover:bg-primary/5 font-headline h-12 px-8 text-base rounded-none">
                   Download Brochure
                 </Button>
               </div>
-
-              {/* Close Button UI override if desired, but Dialog already has one */}
             </div>
           </div>
         </DialogContent>
