@@ -9,6 +9,7 @@ import { Avatar, AvatarFallback } from '../ui/avatar';
 import { formatDistanceToNow } from 'date-fns';
 import { Skeleton } from '../ui/skeleton';
 import { Quote } from 'lucide-react';
+import { useState, useEffect } from 'react';
 
 const DUMMY_REVIEWS: Review[] = [
   {
@@ -39,6 +40,12 @@ const DUMMY_REVIEWS: Review[] = [
 
 const ReviewList = () => {
     const firestore = useFirestore();
+    const [isMounted, setIsMounted] = useState(false);
+
+    useEffect(() => {
+        setIsMounted(true);
+    }, []);
+
     const reviewsQuery = useMemoFirebase(() => {
         if (!firestore) return null;
         return query(collection(firestore, 'reviews'), orderBy('createdAt', 'desc'), limit(9));
@@ -93,7 +100,7 @@ const ReviewList = () => {
                                     {review.name}
                                 </h3>
                                 <p className="text-xs text-muted-foreground uppercase tracking-widest mt-1">
-                                    {review.createdAt && typeof review.createdAt.toDate === 'function' 
+                                    {isMounted && review.createdAt && typeof review.createdAt.toDate === 'function' 
                                       ? formatDistanceToNow(review.createdAt.toDate(), { addSuffix: true }) 
                                       : 'Verified Client'}
                                 </p>
