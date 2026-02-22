@@ -19,7 +19,6 @@ import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -71,13 +70,11 @@ const HomepageManagement = () => {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // State for blueprint image upload
   const [isUploadingBlueprint, setIsUploadingBlueprint] = useState(false);
   const [uploadProgressBlueprint, setUploadProgressBlueprint] = useState(0);
   const [blueprintPreview, setBlueprintPreview] = useState<string | null>(null);
   const [selectedBlueprintFile, setSelectedBlueprintFile] = useState<File | null>(null);
 
-  // State for real image upload
   const [isUploadingReal, setIsUploadingReal] = useState(false);
   const [uploadProgressReal, setUploadProgressReal] = useState(0);
   const [realImagePreview, setRealImagePreview] = useState<string | null>(null);
@@ -152,9 +149,14 @@ const HomepageManagement = () => {
   };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    if (!firestore || !auth || !user || !homeContentRef) {
-      toast({ variant: 'destructive', title: 'Authentication Error', description: 'Please sign in to manage content.' });
-      if (auth) initiateAnonymousSignIn(auth);
+    if (!firestore || !auth || !homeContentRef) {
+      toast({ variant: 'destructive', title: 'Error', description: 'Firebase connection lost.' });
+      return;
+    }
+    
+    if (!user) {
+      initiateAnonymousSignIn(auth);
+      toast({ title: 'Authentication Required', description: 'Signing you in to save changes...' });
       return;
     }
     
@@ -178,7 +180,7 @@ const HomepageManagement = () => {
       };
 
       setDocumentNonBlocking(homeContentRef, finalContent, { merge: true });
-      toast({ title: 'Homepage Content Updated', description: 'Your changes have been saved successfully.' });
+      toast({ title: 'Success', description: 'Homepage content synchronized across all pages.' });
       setSelectedBlueprintFile(null);
       setSelectedRealFile(null);
 
@@ -207,57 +209,57 @@ const HomepageManagement = () => {
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
           <Tabs defaultValue="hero" className="w-full">
-            <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 lg:grid-cols-6 mb-8 h-auto">
-              <TabsTrigger value="hero">Hero</TabsTrigger>
-              <TabsTrigger value="services">Services</TabsTrigger>
-              <TabsTrigger value="projects">Projects</TabsTrigger>
-              <TabsTrigger value="roadmap">Roadmap</TabsTrigger>
-              <TabsTrigger value="reviews">Reviews</TabsTrigger>
-              <TabsTrigger value="contact">Contact</TabsTrigger>
+            <TabsList className="grid w-full grid-cols-2 md:grid-cols-3 lg:grid-cols-6 mb-8 h-auto gap-2 p-2 bg-muted/50">
+              <TabsTrigger value="hero" className="py-3">Hero Section</TabsTrigger>
+              <TabsTrigger value="services" className="py-3">Services</TabsTrigger>
+              <TabsTrigger value="projects" className="py-3">Projects</TabsTrigger>
+              <TabsTrigger value="roadmap" className="py-3">Roadmap</TabsTrigger>
+              <TabsTrigger value="reviews" className="py-3">Reviews</TabsTrigger>
+              <TabsTrigger value="contact" className="py-3">Contact</TabsTrigger>
             </TabsList>
 
             <TabsContent value="hero">
-              <Card>
+              <Card className="border-none shadow-lg">
                 <CardHeader>
-                  <CardTitle>Hero Section</CardTitle>
-                  <CardDescription>Main visuals and headline for the page entrance.</CardDescription>
+                  <CardTitle className="font-headline text-2xl">Hero Section</CardTitle>
+                  <CardDescription>Manage the main entrance visuals and core brand messaging.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
                   <FormField control={form.control} name="heroHeadline" render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Headline</FormLabel>
+                      <FormLabel>Main Headline</FormLabel>
                       <FormControl><Input {...field} disabled={isSubmitting} /></FormControl>
                       <FormMessage />
                     </FormItem>
                   )} />
                   <FormField control={form.control} name="heroSubheadline" render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Sub-headline</FormLabel>
+                      <FormLabel>Supporting Sub-headline</FormLabel>
                       <FormControl><Textarea {...field} disabled={isSubmitting} /></FormControl>
                       <FormMessage />
                     </FormItem>
                   )} />
                   <div className="grid md:grid-cols-2 gap-8 pt-4">
                     <FormItem>
-                      <FormLabel>Blueprint Image</FormLabel>
+                      <FormLabel>Blueprint Visual (Left Slide)</FormLabel>
                       <label htmlFor="blueprint-upload" className="cursor-pointer block">
                         {blueprintPreview ? (
-                          <div className="relative aspect-video w-full rounded-md overflow-hidden border">
+                          <div className="relative aspect-video w-full rounded-md overflow-hidden border shadow-inner">
                             <Image src={blueprintPreview} alt="Blueprint" fill className="object-cover" />
                           </div>
-                        ) : <div className="flex flex-col items-center justify-center w-full aspect-video border-2 border-dashed rounded-lg"><Upload className="w-8 h-8 text-muted-foreground" /><span className="mt-2 text-sm text-muted-foreground">Upload blueprint image</span></div>}
+                        ) : <div className="flex flex-col items-center justify-center w-full aspect-video border-2 border-dashed rounded-lg bg-muted/30"><Upload className="w-8 h-8 text-muted-foreground" /><span className="mt-2 text-sm text-muted-foreground">Upload blueprint image</span></div>}
                       </label>
                       <Input type="file" accept="image/*" className="hidden" id="blueprint-upload" onChange={(e) => handleFileChange(e, setSelectedBlueprintFile, setBlueprintPreview)} disabled={isSubmitting} />
                       {isUploadingBlueprint && <Progress value={uploadProgressBlueprint} className="w-full mt-2" />}
                     </FormItem>
                     <FormItem>
-                      <FormLabel>Finished Project Image</FormLabel>
+                      <FormLabel>Finished Project Visual (Right Slide)</FormLabel>
                       <label htmlFor="real-image-upload" className="cursor-pointer block">
                         {realImagePreview ? (
-                          <div className="relative aspect-video w-full rounded-md overflow-hidden border">
+                          <div className="relative aspect-video w-full rounded-md overflow-hidden border shadow-inner">
                             <Image src={realImagePreview} alt="Real project" fill className="object-cover" />
                           </div>
-                        ) : <div className="flex flex-col items-center justify-center w-full aspect-video border-2 border-dashed rounded-lg"><Upload className="w-8 h-8 text-muted-foreground" /><span className="mt-2 text-sm text-muted-foreground">Upload finished photo</span></div>}
+                        ) : <div className="flex flex-col items-center justify-center w-full aspect-video border-2 border-dashed rounded-lg bg-muted/30"><Upload className="w-8 h-8 text-muted-foreground" /><span className="mt-2 text-sm text-muted-foreground">Upload finished photo</span></div>}
                       </label>
                       <Input type="file" accept="image/*" className="hidden" id="real-image-upload" onChange={(e) => handleFileChange(e, setSelectedRealFile, setRealImagePreview)} disabled={isSubmitting} />
                       {isUploadingReal && <Progress value={uploadProgressReal} className="w-full mt-2" />}
@@ -268,80 +270,80 @@ const HomepageManagement = () => {
             </TabsContent>
 
             <TabsContent value="services">
-              <Card>
-                <CardHeader><CardTitle>Services Section Text</CardTitle></CardHeader>
+              <Card className="border-none shadow-lg">
+                <CardHeader><CardTitle className="font-headline text-2xl">Services Header</CardTitle></CardHeader>
                 <CardContent className="space-y-4">
                   <FormField control={form.control} name="servicesHeadline" render={({ field }) => (
-                    <FormItem><FormLabel>Headline</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+                    <FormItem><FormLabel>Section Title</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
                   )} />
                   <FormField control={form.control} name="servicesSubheadline" render={({ field }) => (
-                    <FormItem><FormLabel>Subheadline</FormLabel><FormControl><Textarea {...field} /></FormControl></FormItem>
+                    <FormItem><FormLabel>Section Description</FormLabel><FormControl><Textarea {...field} /></FormControl></FormItem>
                   )} />
                 </CardContent>
               </Card>
             </TabsContent>
 
             <TabsContent value="projects">
-              <Card>
-                <CardHeader><CardTitle>Projects Section Text</CardTitle></CardHeader>
+              <Card className="border-none shadow-lg">
+                <CardHeader><CardTitle className="font-headline text-2xl">Projects Header</CardTitle></CardHeader>
                 <CardContent className="space-y-4">
                   <FormField control={form.control} name="projectsHeadline" render={({ field }) => (
-                    <FormItem><FormLabel>Headline</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+                    <FormItem><FormLabel>Section Title</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
                   )} />
                   <FormField control={form.control} name="projectsSubheadline" render={({ field }) => (
-                    <FormItem><FormLabel>Subheadline</FormLabel><FormControl><Textarea {...field} /></FormControl></FormItem>
+                    <FormItem><FormLabel>Section Description</FormLabel><FormControl><Textarea {...field} /></FormControl></FormItem>
                   )} />
                 </CardContent>
               </Card>
             </TabsContent>
 
             <TabsContent value="roadmap">
-              <Card>
-                <CardHeader><CardTitle>Roadmap Section Text</CardTitle></CardHeader>
+              <Card className="border-none shadow-lg">
+                <CardHeader><CardTitle className="font-headline text-2xl">Roadmap Header</CardTitle></CardHeader>
                 <CardContent className="space-y-4">
                   <FormField control={form.control} name="roadmapHeadline" render={({ field }) => (
-                    <FormItem><FormLabel>Headline</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+                    <FormItem><FormLabel>Section Title</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
                   )} />
                   <FormField control={form.control} name="roadmapSubheadline" render={({ field }) => (
-                    <FormItem><FormLabel>Subheadline</FormLabel><FormControl><Textarea {...field} /></FormControl></FormItem>
+                    <FormItem><FormLabel>Section Description</FormLabel><FormControl><Textarea {...field} /></FormControl></FormItem>
                   )} />
                 </CardContent>
               </Card>
             </TabsContent>
 
             <TabsContent value="reviews">
-              <Card>
-                <CardHeader><CardTitle>Reviews Section Text</CardTitle></CardHeader>
+              <Card className="border-none shadow-lg">
+                <CardHeader><CardTitle className="font-headline text-2xl">Reviews Header</CardTitle></CardHeader>
                 <CardContent className="space-y-4">
                   <FormField control={form.control} name="reviewsHeadline" render={({ field }) => (
-                    <FormItem><FormLabel>Headline</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+                    <FormItem><FormLabel>Section Title</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
                   )} />
                   <FormField control={form.control} name="reviewsSubheadline" render={({ field }) => (
-                    <FormItem><FormLabel>Subheadline</FormLabel><FormControl><Textarea {...field} /></FormControl></FormItem>
+                    <FormItem><FormLabel>Section Description</FormLabel><FormControl><Textarea {...field} /></FormControl></FormItem>
                   )} />
                 </CardContent>
               </Card>
             </TabsContent>
 
             <TabsContent value="contact">
-              <Card>
-                <CardHeader><CardTitle>Contact Section Text</CardTitle></CardHeader>
+              <Card className="border-none shadow-lg">
+                <CardHeader><CardTitle className="font-headline text-2xl">Contact Header</CardTitle></CardHeader>
                 <CardContent className="space-y-4">
                   <FormField control={form.control} name="contactHeadline" render={({ field }) => (
-                    <FormItem><FormLabel>Headline</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+                    <FormItem><FormLabel>Section Title</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
                   )} />
                   <FormField control={form.control} name="contactSubheadline" render={({ field }) => (
-                    <FormItem><FormLabel>Subheadline</FormLabel><FormControl><Textarea {...field} /></FormControl></FormItem>
+                    <FormItem><FormLabel>Section Description</FormLabel><FormControl><Textarea {...field} /></FormControl></FormItem>
                   )} />
                 </CardContent>
               </Card>
             </TabsContent>
           </Tabs>
 
-          <div className="flex justify-end sticky bottom-4 z-50">
-            <Button type="submit" size="lg" className="shadow-2xl h-14 px-8" disabled={isSubmitting || isUploadingBlueprint || isUploadingReal}>
-              <Save className="mr-2" />
-              {isSubmitting ? 'Saving...' : 'Save All Homepage Content'}
+          <div className="flex justify-end sticky bottom-6 z-50">
+            <Button type="submit" size="lg" className="shadow-2xl h-16 px-10 rounded-full bg-primary hover:bg-primary/90 text-lg font-headline" disabled={isSubmitting || isUploadingBlueprint || isUploadingReal}>
+              <Save className="mr-2 h-5 w-5" />
+              {isSubmitting ? 'Synchronizing...' : 'Save Site Changes'}
             </Button>
           </div>
         </form>

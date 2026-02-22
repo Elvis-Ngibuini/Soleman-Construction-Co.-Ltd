@@ -77,20 +77,18 @@ const AdminDashboard = () => {
   );
   const { data: requests } = useCollection(
     useMemoFirebase(
-      () => (user ? collectionGroup(firestore, 'estimate_requests') : null),
-      [firestore, user]
+      () => (firestore ? collectionGroup(firestore, 'estimate_requests') : null),
+      [firestore]
     )
   );
   
-  const { data: userReviews } = useCollection(useMemoFirebase(() => (firestore ? query(collection(firestore, 'reviews')) : null), [firestore]));
-
   const usersCount = useMemo(() => {
-    if (!userReviews && !requests) return 0;
+    if (!reviews && !requests) return 0;
     const userIds = new Set<string>();
-    (userReviews || []).forEach((r) => userIds.add(r.userId));
+    (reviews || []).forEach((r) => userIds.add(r.userId));
     (requests || []).forEach((r) => userIds.add(r.userId));
     return userIds.size;
-  }, [userReviews, requests]);
+  }, [reviews, requests]);
 
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -107,9 +105,9 @@ const AdminDashboard = () => {
     <>
       <Sidebar>
         <SidebarHeader>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 p-2">
             <Building2 className="w-6 h-6 text-accent" />
-            <h2 className="text-lg font-semibold tracking-tight">
+            <h2 className="text-lg font-bold font-headline tracking-tight text-white">
               Soleman Admin
             </h2>
           </div>
@@ -122,92 +120,99 @@ const AdminDashboard = () => {
                   onClick={() => setActiveTab(item.id)}
                   isActive={activeTab === item.id}
                   tooltip={item.label}
+                  className="py-6 px-4"
                 >
-                  <item.icon />
-                  <span>{item.label}</span>
+                  <item.icon className="w-5 h-5" />
+                  <span className="font-medium">{item.label}</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             ))}
           </SidebarMenu>
         </SidebarContent>
-        <SidebarFooter>
+        <SidebarFooter className="p-4 bg-primary/20">
           <AdminProfile />
-          <Separator className="my-2" />
-          <Button variant="ghost" className="w-full justify-start" asChild>
+          <Separator className="my-4 bg-white/10" />
+          <Button variant="outline" className="w-full justify-start border-white/20 text-white hover:bg-white/10" asChild>
             <Link href="/">Back to Site</Link>
           </Button>
         </SidebarFooter>
       </Sidebar>
-      <div className="flex flex-1 flex-col">
-        <header className="flex h-14 items-center gap-4 border-b bg-background px-6 lg:h-[60px]">
+      <div className="flex flex-1 flex-col bg-background">
+        <header className="flex h-16 items-center gap-4 border-b bg-card px-8">
           <SidebarTrigger className="md:hidden" />
-          <h1 className="text-lg font-semibold capitalize md:text-2xl">
-            {activeTab}
+          <h1 className="text-2xl font-bold font-headline capitalize text-primary">
+            {activeTab.replace('_', ' ')}
           </h1>
         </header>
-        <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-6">
+        <main className="flex flex-1 flex-col gap-8 p-8 overflow-y-auto">
           {activeTab === 'dashboard' && (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <Card className="border-none shadow-lg">
+                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                  <CardTitle className="text-sm font-bold uppercase tracking-widest text-muted-foreground">
                     Total Services
                   </CardTitle>
-                  <Building className="h-4 w-4 text-muted-foreground" />
+                  <Building className="h-5 w-5 text-accent" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{services?.length ?? 0}</div>
+                  <div className="text-3xl font-bold text-primary">{services?.length ?? 0}</div>
+                  <p className="text-xs text-muted-foreground mt-1">Active service categories</p>
                 </CardContent>
               </Card>
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">
-                    Total Projects
+              <Card className="border-none shadow-lg">
+                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                  <CardTitle className="text-sm font-bold uppercase tracking-widest text-muted-foreground">
+                    Portfolio Projects
                   </CardTitle>
-                  <GalleryVertical className="h-4 w-4 text-muted-foreground" />
+                  <GalleryVertical className="h-5 w-5 text-accent" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{projects?.length ?? 0}</div>
+                  <div className="text-3xl font-bold text-primary">{projects?.length ?? 0}</div>
+                  <p className="text-xs text-muted-foreground mt-1">Completed architectural works</p>
                 </CardContent>
               </Card>
-               <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">
+               <Card className="border-none shadow-lg">
+                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                  <CardTitle className="text-sm font-bold uppercase tracking-widest text-muted-foreground">
                     Roadmap Steps
                   </CardTitle>
-                  <ClipboardList className="h-4 w-4 text-muted-foreground" />
+                  <ClipboardList className="h-5 w-5 text-accent" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{roadmapSteps?.length ?? 0}</div>
+                  <div className="text-3xl font-bold text-primary">{roadmapSteps?.length ?? 0}</div>
+                  <p className="text-xs text-muted-foreground mt-1">Steps in Plot-to-Keys process</p>
                 </CardContent>
               </Card>
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Total Reviews</CardTitle>
-                  <MessageSquare className="h-4 w-4 text-muted-foreground" />
+              <Card className="border-none shadow-lg">
+                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                  <CardTitle className="text-sm font-bold uppercase tracking-widest text-muted-foreground">Client Reviews</CardTitle>
+                  <MessageSquare className="h-5 w-5 text-accent" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{reviews?.length ?? 0}</div>
+                  <div className="text-3xl font-bold text-primary">{reviews?.length ?? 0}</div>
+                  <p className="text-xs text-muted-foreground mt-1">Verified client testimonials</p>
                 </CardContent>
               </Card>
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">
+              <Card className="border-none shadow-lg">
+                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                  <CardTitle className="text-sm font-bold uppercase tracking-widest text-muted-foreground">
                     Estimate Requests
                   </CardTitle>
-                  <FileText className="h-4 w-4 text-muted-foreground" />
+                  <FileText className="h-5 w-5 text-accent" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{requests?.length ?? 0}</div>
+                  <div className="text-3xl font-bold text-primary">{requests?.length ?? 0}</div>
+                  <p className="text-xs text-muted-foreground mt-1">Pending quote inquiries</p>
                 </CardContent>
               </Card>
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Active Users</CardTitle>
-                  <Users className="h-4 w-4 text-muted-foreground" />
+              <Card className="border-none shadow-lg">
+                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                  <CardTitle className="text-sm font-bold uppercase tracking-widest text-muted-foreground">Active Users</CardTitle>
+                  <Users className="h-5 w-5 text-accent" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{usersCount}</div>
+                  <div className="text-3xl font-bold text-primary">{usersCount}</div>
+                  <p className="text-xs text-muted-foreground mt-1">Users with site interaction</p>
                 </CardContent>
               </Card>
             </div>
