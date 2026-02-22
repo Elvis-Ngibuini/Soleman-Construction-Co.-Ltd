@@ -6,35 +6,38 @@ import { useCollection, useFirebase, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy } from 'firebase/firestore';
 import { Project } from '@/types';
 import { Skeleton } from '../ui/skeleton';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
+
+const getPlaceholderById = (id: string) => PlaceHolderImages.find(img => img.id === id);
 
 const DUMMY_PROJECTS: Project[] = [
   {
     id: 'p1',
     title: 'Luxury Villa, Karen',
     description: 'A 6-bedroom masterpiece blending contemporary design with tropical elegance.',
-    imageUrl: 'https://picsum.photos/seed/villa1/800/600',
+    imageUrl: getPlaceholderById('project_villa')?.imageUrl || '',
     imageHint: 'luxury villa'
   },
   {
     id: 'p2',
     title: 'Modern Office Hub, Westlands',
     description: 'A sustainable commercial space with cutting-edge architectural features.',
-    imageUrl: 'https://picsum.photos/seed/office1/800/600',
-    imageHint: 'modern glass building'
+    imageUrl: getPlaceholderById('project_office')?.imageUrl || '',
+    imageHint: 'modern office'
   },
   {
     id: 'p3',
     title: 'The Penthouse, Riverside',
     description: 'Exquisite interior craftsmanship meets panoramic city views.',
-    imageUrl: 'https://picsum.photos/seed/penthouse1/800/600',
-    imageHint: 'luxury interior design'
+    imageUrl: getPlaceholderById('project_penthouse')?.imageUrl || '',
+    imageHint: 'luxury interior'
   },
   {
     id: 'p4',
     title: 'Boutique Resort, Naivasha',
     description: 'Harmonizing luxury hospitality with the natural Rift Valley landscape.',
-    imageUrl: 'https://picsum.photos/seed/resort1/800/600',
-    imageHint: 'boutique hotel architecture'
+    imageUrl: getPlaceholderById('project_resort')?.imageUrl || '',
+    imageHint: 'boutique resort'
   }
 ];
 

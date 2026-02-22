@@ -1,16 +1,40 @@
 {
   "placeholderImages": [
     {
-      "id": "blueprint",
+      "id": "hero_blueprint",
       "description": "An architectural blueprint of a modern house.",
-      "imageUrl": "https://images.unsplash.com/photo-1721244654346-9be0c0129e36?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxibHVlcHJpbnQlMjBhcmNoaXRlY3R1cmFsfGVufDB8fHx8MTc2OTYwODQwNnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1721244654346-9be0c0129e36?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxibHVlcHJpbnQlMjBhcmNoaXRlY3R1cmFsfGVufDB8fHx8MTc3MTc2MzcwNnww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "blueprint architectural"
     },
     {
-      "id": "real_estate",
-      "description": "A finished modern house based on a blueprint.",
-      "imageUrl": "https://images.unsplash.com/photo-1613977257363-707ba9348227?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxtb2Rlcm4lMjBob3VzZXxlbnwwfHx8fDE3Njk1NzY5NDF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "id": "hero_finished",
+      "description": "A finished modern luxury house.",
+      "imageUrl": "https://images.unsplash.com/photo-1613977257363-707ba9348227?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxtb2Rlcm4lMjBob3VzZXxlbnwwfHx8fDE3NzE2NjY2MjJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "modern house"
+    },
+    {
+      "id": "project_villa",
+      "description": "Luxury Villa in Karen.",
+      "imageUrl": "https://images.unsplash.com/photo-1717167398817-121e3c283dbb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxsdXh1cnklMjB2aWxsYXxlbnwwfHx8fDE3NzE2NTAwNjZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "luxury villa"
+    },
+    {
+      "id": "project_office",
+      "description": "Modern Office Hub in Westlands.",
+      "imageUrl": "https://images.unsplash.com/photo-1531972111231-7482a960e109?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxtb2Rlcm4lMjBvZmZpY2V8ZW58MHx8fHwxNzcxNjUzODg2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "modern office"
+    },
+    {
+      "id": "project_penthouse",
+      "description": "Luxury Penthouse Interior.",
+      "imageUrl": "https://images.unsplash.com/photo-1564078516393-cf04bd966897?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxsdXh1cnklMjBpbnRlcmlvcnxlbnwwfHx8fDE3NzE2ODY4NDJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "luxury interior"
+    },
+    {
+      "id": "project_resort",
+      "description": "Boutique Resort in Naivasha.",
+      "imageUrl": "https://images.unsplash.com/photo-1762425430465-0d9f08d64147?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxib3V0aXF1ZSUyMHJlc29ydHxlbnwwfHx8fDE3NzE3NjM3MDZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "boutique resort"
     }
   ]
 }
