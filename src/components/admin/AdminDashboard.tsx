@@ -5,8 +5,9 @@ import {
   useCollection,
   useFirebase,
   useMemoFirebase,
+  initiateAnonymousSignIn,
 } from '@/firebase';
-import { collection, query, collectionGroup } from 'firebase/firestore';
+import { collection, collectionGroup } from 'firebase/firestore';
 import ReviewManagement from '@/components/admin/ReviewManagement';
 import ServiceManagement from '@/components/admin/ServiceManagement';
 import EstimateRequestManagement from '@/components/admin/EstimateRequestManagement';
@@ -31,6 +32,7 @@ import {
   ClipboardList,
   Home,
   Lock,
+  LogIn,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -50,10 +52,9 @@ import { Skeleton } from '../ui/skeleton';
 
 const AdminDashboard = () => {
   const [activeTab, setActiveTab] = useState('dashboard');
-  const { firestore, user, isUserLoading } = useFirebase();
+  const { firestore, auth, user, isUserLoading } = useFirebase();
 
   // Data fetching for summary cards
-  // Public collections can be fetched anytime if firestore is available
   const { data: services } = useCollection(
     useMemoFirebase(
       () => (firestore ? collection(firestore, 'services') : null),
@@ -106,6 +107,12 @@ const AdminDashboard = () => {
     { id: 'users', label: 'Users', icon: Users },
   ];
 
+  const handleSignIn = () => {
+    if (auth) {
+      initiateAnonymousSignIn(auth);
+    }
+  };
+
   // If we are still checking the auth state, show a loading skeleton
   if (isUserLoading) {
     return (
@@ -129,8 +136,9 @@ const AdminDashboard = () => {
             Please sign in to access the management dashboard and view secure business data.
           </p>
           <div className="flex flex-col gap-4">
-            <Button className="w-full h-12 text-lg font-headline" onClick={() => window.location.reload()}>
-              Retry Access
+            <Button className="w-full h-12 text-lg font-headline" onClick={handleSignIn}>
+              <LogIn className="mr-2 h-5 w-5" />
+              Sign In as Admin
             </Button>
             <Button variant="outline" className="w-full h-12" asChild>
               <Link href="/">Back to Home</Link>
