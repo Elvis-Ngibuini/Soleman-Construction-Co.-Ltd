@@ -37,6 +37,15 @@ export interface ConstructionEstimateRequest {
   userId: string;
 }
 
+export interface ContactMessage {
+  id: string;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  submittedAt: Timestamp;
+}
+
 export interface RoadmapStep {
   id: string;
   title: string;

@@ -145,6 +145,20 @@
         "createdAt"
       ]
     },
+    "ContactMessage": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ContactMessage",
+      "type": "object",
+      "description": "Represents a general inquiry submitted via the contact form.",
+      "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "subject": { "type": "string" },
+        "message": { "type": "string" },
+        "submittedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "subject", "message", "submittedAt"]
+    },
     "RoadmapStep": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "RoadmapStep",
@@ -217,13 +231,7 @@
           "schema": {
             "$ref": "#/backend/entities/Service"
           },
-          "description": "Represents services offered by Soleman Construction Co. Ltd.",
-          "params": [
-            {
-              "name": "serviceId",
-              "description": "Unique identifier for the service."
-            }
-          ]
+          "description": "Represents services offered by Soleman Construction Co. Ltd."
         }
       },
       {
@@ -233,17 +241,7 @@
           "schema": {
             "$ref": "#/backend/entities/ConstructionEstimateRequest"
           },
-          "description": "Represents a construction estimate request submitted by a user.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "Unique identifier for the user."
-            },
-            {
-              "name": "requestId",
-              "description": "Unique identifier for the estimate request."
-            }
-          ]
+          "description": "Represents a construction estimate request submitted by a user."
         }
       },
       {
@@ -253,13 +251,7 @@
           "schema": {
             "$ref": "#/backend/entities/Project"
           },
-          "description": "Stores featured projects for the portfolio gallery.",
-          "params": [
-            {
-              "name": "projectId",
-              "description": "Unique identifier for the project."
-            }
-          ]
+          "description": "Stores featured projects for the portfolio gallery."
         }
       },
       {
@@ -269,13 +261,17 @@
           "schema": {
             "$ref": "#/backend/entities/Review"
           },
-          "description": "Stores customer reviews and ratings.",
-          "params": [
-            {
-              "name": "reviewId",
-              "description": "Unique identifier for the review."
-            }
-          ]
+          "description": "Stores customer reviews and ratings."
+        }
+      },
+      {
+        "path": "/contact_messages/{messageId}",
+        "definition": {
+          "entityName": "ContactMessage",
+          "schema": {
+            "$ref": "#/backend/entities/ContactMessage"
+          },
+          "description": "Stores general contact inquiries."
         }
       },
       {
@@ -285,13 +281,7 @@
           "schema": {
             "$ref": "#/backend/entities/RoadmapStep"
           },
-          "description": "Stores the steps for the company's plot-to-keys roadmap.",
-          "params": [
-            {
-              "name": "stepId",
-              "description": "Unique identifier for the roadmap step."
-            }
-          ]
+          "description": "Stores the steps for the company's plot-to-keys roadmap."
         }
       },
       {
@@ -301,13 +291,7 @@
           "schema": {
             "$ref": "#/backend/entities/HomePageContent"
           },
-          "description": "Stores editable content for various site sections.",
-          "params": [
-            {
-              "name": "contentId",
-              "description": "Unique identifier for the content block (e.g., 'home')."
-            }
-          ]
+          "description": "Stores editable content for various site sections."
         }
       }
     ]

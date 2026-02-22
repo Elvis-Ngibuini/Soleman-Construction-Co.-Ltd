@@ -17,8 +17,8 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { Send } from 'lucide-react';
-import { useDoc, useFirebase, useMemoFirebase } from '@/firebase';
-import { doc } from 'firebase/firestore';
+import { useDoc, useFirebase, useMemoFirebase, addDocumentNonBlocking } from '@/firebase';
+import { doc, collection, serverTimestamp } from 'firebase/firestore';
 import { HomePageContent } from '@/types';
 import { Skeleton } from '../ui/skeleton';
 
@@ -54,10 +54,20 @@ const ContactSection = () => {
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
+    if (!firestore) {
+      toast({ variant: 'destructive', title: 'Error', description: 'Database not available.' });
+      return;
+    }
+
+    const messagesCollection = collection(firestore, 'contact_messages');
+    addDocumentNonBlocking(messagesCollection, {
+      ...values,
+      submittedAt: serverTimestamp(),
+    });
+
     toast({
       title: 'Message Sent!',
-      description: "Thank you for reaching out. We'll get back to you soon.",
+      description: "Thank you for reaching out. We've received your inquiry and will get back to you soon.",
     });
     form.reset();
   }
