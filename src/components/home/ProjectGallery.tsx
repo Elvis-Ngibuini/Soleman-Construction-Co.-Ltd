@@ -15,7 +15,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
-import { Maximize2, MapPin, Calendar, CheckCircle2, ArrowRight } from 'lucide-react';
+import { Maximize2, MapPin, Calendar, CheckCircle2, ArrowRight, ArrowLeft } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Separator } from '../ui/separator';
 
@@ -154,6 +154,16 @@ const ProjectGallery = () => {
 
             {/* Content Section */}
             <div className="p-8 md:p-12 lg:p-16 flex flex-col justify-start bg-white text-primary overflow-y-auto max-h-[90vh] lg:max-h-full">
+              {/* Back Button */}
+              <Button 
+                variant="ghost" 
+                className="w-fit -ml-4 mb-8 text-muted-foreground hover:text-primary transition-colors flex items-center gap-2 group/back"
+                onClick={() => setSelectedProject(null)}
+              >
+                <ArrowLeft className="w-4 h-4 transition-transform group-hover/back:-translate-x-1" />
+                <span className="text-[10px] font-bold uppercase tracking-[0.2em]">Back to Gallery</span>
+              </Button>
+
               <DialogHeader className="mb-8">
                 <div className="w-16 h-1 bg-accent mb-8" />
                 <DialogTitle className="font-headline text-3xl md:text-4xl lg:text-5xl font-bold leading-tight tracking-tighter text-primary">
