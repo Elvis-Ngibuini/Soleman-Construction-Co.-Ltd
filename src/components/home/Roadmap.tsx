@@ -25,7 +25,7 @@ const DUMMY_ROADMAP: RoadmapStep[] = [
     id: 's3',
     title: 'Permits & Approvals',
     description: 'We handle the complexities of local authorities and zoning permits, ensuring a seamless path to construction.',
-    icon: 'Stamp',
+    icon: 'FileCheck',
     order: 3,
   },
   {

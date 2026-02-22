@@ -11,13 +11,14 @@ import { Skeleton } from '../ui/skeleton';
 import { Quote } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
+// Use stable dates for dummy data to avoid hydration mismatches
 const DUMMY_REVIEWS: Review[] = [
   {
     id: 'r1',
     name: 'Sarah Maina',
     reviewText: 'The attention to detail in our Kileleshwa villa was extraordinary. Soleman delivered a masterpiece that far exceeded our expectations.',
     rating: 5,
-    createdAt: Timestamp.now(),
+    createdAt: Timestamp.fromDate(new Date('2024-02-01')),
     userId: 'dummy1'
   },
   {
@@ -25,7 +26,7 @@ const DUMMY_REVIEWS: Review[] = [
     name: 'David Omondi',
     reviewText: 'Professional from start to finish. Their architectural vision is truly unique in the Nairobi market, blending luxury with modern functionality.',
     rating: 5,
-    createdAt: Timestamp.now(),
+    createdAt: Timestamp.fromDate(new Date('2024-02-15')),
     userId: 'dummy2'
   },
   {
@@ -33,7 +34,7 @@ const DUMMY_REVIEWS: Review[] = [
     name: 'James Karanja',
     reviewText: "The 'Plot-to-Keys' process made building our investment property completely stress-free. Their project management is top-tier.",
     rating: 5,
-    createdAt: Timestamp.now(),
+    createdAt: Timestamp.fromDate(new Date('2024-03-01')),
     userId: 'dummy3'
   }
 ];
@@ -99,7 +100,7 @@ const ReviewList = () => {
                                 <h3 className="font-headline text-xl font-bold text-primary group-hover:text-accent transition-colors duration-500">
                                     {review.name}
                                 </h3>
-                                <p className="text-xs text-muted-foreground uppercase tracking-widest mt-1">
+                                <p className="text-xs text-muted-foreground uppercase tracking-widest mt-1" suppressHydrationWarning>
                                     {isMounted && review.createdAt && typeof review.createdAt.toDate === 'function' 
                                       ? formatDistanceToNow(review.createdAt.toDate(), { addSuffix: true }) 
                                       : 'Verified Client'}
