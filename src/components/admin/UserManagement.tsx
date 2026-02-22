@@ -37,6 +37,8 @@ import { Skeleton } from '../ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import { formatDistanceToNowStrict } from 'date-fns';
 import { Trash2 } from 'lucide-react';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 type UserSummary = {
   id: string;
@@ -121,7 +123,7 @@ const UserManagement = () => {
     }
     
     const userId = userToDelete.id;
-    toast({ title: 'Deleting user data...', description: `Removing all records for user ${userId}.`});
+    toast({ title: 'Processing...', description: `Clearing data for user ${userId}.`});
 
     try {
         const batch = writeBatch(firestore);
@@ -138,10 +140,14 @@ const UserManagement = () => {
 
         await batch.commit();
 
-        toast({ title: 'Success', description: `All data for user ${userId} has been deleted.` });
+        toast({ title: 'Success', description: `User data permanently removed.` });
     } catch (error: any) {
-        console.error("Error deleting user data:", error);
-        toast({ variant: 'destructive', title: 'Deletion Failed', description: error.message || 'Could not delete all user data.' });
+        // Create contextual error for batch failure
+        const permissionError = new FirestorePermissionError({
+          path: `/users/${userId}`,
+          operation: 'delete',
+        });
+        errorEmitter.emit('permission-error', permissionError);
     } finally {
         setUserToDelete(null);
     }
@@ -149,24 +155,24 @@ const UserManagement = () => {
 
   return (
     <>
-      <Card>
+      <Card className="border-none shadow-lg">
         <CardHeader>
-          <CardTitle>User Management</CardTitle>
+          <CardTitle className="font-headline text-2xl">User Activity Overview</CardTitle>
           <CardDescription>
-            View users who have submitted reviews or estimate requests.
+            Monitor interactions from clients who have submitted reviews or requested estimates.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="border rounded-md">
+          <div className="border rounded-xl overflow-hidden shadow-inner bg-muted/20">
             <Table>
-              <TableHeader>
+              <TableHeader className="bg-muted/50">
                 <TableRow>
-                  <TableHead className="w-[250px]">User ID</TableHead>
-                  <TableHead>Latest Known Name</TableHead>
-                  <TableHead className="text-center">Reviews</TableHead>
-                  <TableHead className="text-center">Estimates</TableHead>
-                  <TableHead>Last Activity</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead className="w-[200px] font-bold">User ID</TableHead>
+                  <TableHead className="font-bold">Client Name</TableHead>
+                  <TableHead className="text-center font-bold">Reviews</TableHead>
+                  <TableHead className="text-center font-bold">Estimates</TableHead>
+                  <TableHead className="font-bold">Last Activity</TableHead>
+                  <TableHead className="text-right font-bold">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -178,22 +184,31 @@ const UserManagement = () => {
                         <TableCell><Skeleton className="h-5 w-12" /></TableCell>
                         <TableCell><Skeleton className="h-5 w-12" /></TableCell>
                         <TableCell><Skeleton className="h-5 w-32" /></TableCell>
-                        <TableCell><Skeleton className="h-8 w-20" /></TableCell>
+                        <TableCell className="text-right"><Skeleton className="h-8 w-8 ml-auto" /></TableCell>
                     </TableRow>
                   ))
                 ) : users.length > 0 ? (
                   users.map((user) => (
-                    <TableRow key={user.id}>
-                      <TableCell className="font-mono text-xs text-muted-foreground">{user.id}</TableCell>
-                      <TableCell className="font-medium">{user.name}</TableCell>
-                      <TableCell className="text-center">{user.reviewCount}</TableCell>
-                      <TableCell className="text-center">{user.estimateCount}</TableCell>
-                      <TableCell className="text-muted-foreground">
+                    <TableRow key={user.id} className="hover:bg-primary/5 transition-colors">
+                      <TableCell className="font-mono text-[10px] text-muted-foreground uppercase tracking-tighter truncate max-w-[150px]" title={user.id}>{user.id}</TableCell>
+                      <TableCell className="font-bold text-primary">{user.name}</TableCell>
+                      <TableCell className="text-center font-medium">
+                        <span className="bg-primary/5 px-2 py-1 rounded-md">{user.reviewCount}</span>
+                      </TableCell>
+                      <TableCell className="text-center font-medium">
+                         <span className="bg-accent/10 text-accent px-2 py-1 rounded-md">{user.estimateCount}</span>
+                      </TableCell>
+                      <TableCell className="text-muted-foreground text-xs italic">
                         {user.lastActivity ? formatDistanceToNowStrict(user.lastActivity, { addSuffix: true }) : 'N/A'}
                       </TableCell>
                       <TableCell className="text-right">
-                          <Button variant="ghost" size="icon" onClick={() => handleDeleteRequest(user)}>
-                              <Trash2 className="h-4 w-4 text-destructive" />
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            onClick={() => handleDeleteRequest(user)}
+                            className="hover:bg-destructive/10 group"
+                          >
+                              <Trash2 className="h-4 w-4 text-muted-foreground group-hover:text-destructive transition-colors" />
                               <span className="sr-only">Delete User Data</span>
                           </Button>
                       </TableCell>
@@ -201,29 +216,29 @@ const UserManagement = () => {
                   ))
                 ) : (
                   <TableRow>
-                    <TableCell colSpan={6} className="h-24 text-center">
-                      No user activity found.
+                    <TableCell colSpan={6} className="h-32 text-center text-muted-foreground italic">
+                      No client activity has been recorded yet.
                     </TableCell>
                   </TableRow>
                 )}
               </TableBody>
-              <TableCaption>A list of users who have submitted reviews or estimates.</TableCaption>
+              <TableCaption className="py-4">Comprehensive list of interactive site visitors.</TableCaption>
             </Table>
           </div>
         </CardContent>
       </Card>
       <AlertDialog open={!!userToDelete} onOpenChange={(open) => !open && setUserToDelete(null)}>
-        <AlertDialogContent>
+        <AlertDialogContent className="rounded-2xl border-none shadow-2xl">
             <AlertDialogHeader>
-                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-                <AlertDialogDescription>
-                    This action cannot be undone. This will permanently delete all data associated with user <strong className="font-mono">{userToDelete?.id}</strong>, including all their reviews and estimate requests.
+                <AlertDialogTitle className="font-headline text-2xl text-primary">Confirm Data Removal</AlertDialogTitle>
+                <AlertDialogDescription className="text-base">
+                    You are about to permanently delete all records for <strong className="text-primary">{userToDelete?.name}</strong> (<span className="font-mono text-xs">{userToDelete?.id}</span>). This includes all reviews and estimate requests. This action is irreversible.
                 </AlertDialogDescription>
             </AlertDialogHeader>
-            <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction onClick={handleConfirmDelete} className="bg-destructive hover:bg-destructive/90">
-                    Delete Data
+            <AlertDialogFooter className="gap-2">
+                <AlertDialogCancel className="rounded-lg">Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={handleConfirmDelete} className="bg-destructive hover:bg-destructive/90 rounded-lg font-bold">
+                    Delete All Records
                 </AlertDialogAction>
             </AlertDialogFooter>
         </AlertDialogContent>

@@ -6,27 +6,45 @@ import {
   Paintbrush,
   Home,
   Building,
+  Building2,
   Wrench,
   Shovel,
   GalleryVertical,
   FileText,
   FileCheck,
   KeyRound,
+  Hammer,
+  Truck,
+  Layers,
+  Layout,
+  Pencil,
+  Ruler,
   type LucideIcon,
 } from 'lucide-react';
 
+/**
+ * A central mapping of string names to Lucide icon components.
+ * This allows Firestore data to specify icons for Services and Roadmap steps.
+ */
 const iconMap: { [key: string]: LucideIcon } = {
   DraftingCompass,
   HardHat,
   Paintbrush,
   Home,
   Building,
+  Building2,
   Wrench,
   Shovel,
   GalleryVertical,
   FileText,
   FileCheck,
   KeyRound,
+  Hammer,
+  Truck,
+  Layers,
+  Layout,
+  Pencil,
+  Ruler,
 };
 
 /**
