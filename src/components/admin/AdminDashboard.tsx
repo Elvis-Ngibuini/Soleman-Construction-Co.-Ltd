@@ -30,6 +30,7 @@ import {
   Building2,
   ClipboardList,
   Home,
+  Lock,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -45,12 +46,14 @@ import Link from 'next/link';
 import { Button } from '../ui/button';
 import { Separator } from '../ui/separator';
 import AdminProfile from './AdminProfile';
+import { Skeleton } from '../ui/skeleton';
 
 const AdminDashboard = () => {
   const [activeTab, setActiveTab] = useState('dashboard');
-  const { firestore, user } = useFirebase();
+  const { firestore, user, isUserLoading } = useFirebase();
 
   // Data fetching for summary cards
+  // Public collections can be fetched anytime if firestore is available
   const { data: services } = useCollection(
     useMemoFirebase(
       () => (firestore ? collection(firestore, 'services') : null),
@@ -75,10 +78,12 @@ const AdminDashboard = () => {
       [firestore]
     )
   );
-  const { data: requests } = useCollection(
+
+  // Authenticated collections: ONLY fetch if user is present to avoid permission errors
+  const { data: requests, isLoading: isRequestsLoading } = useCollection(
     useMemoFirebase(
-      () => (firestore ? collectionGroup(firestore, 'estimate_requests') : null),
-      [firestore]
+      () => (firestore && user ? collectionGroup(firestore, 'estimate_requests') : null),
+      [firestore, user]
     )
   );
   
@@ -100,6 +105,41 @@ const AdminDashboard = () => {
     { id: 'estimates', label: 'Estimate Requests', icon: FileText },
     { id: 'users', label: 'Users', icon: Users },
   ];
+
+  // If we are still checking the auth state, show a loading skeleton
+  if (isUserLoading) {
+    return (
+      <div className="flex flex-1 items-center justify-center min-h-screen">
+        <div className="text-center space-y-4">
+          <Skeleton className="h-12 w-12 rounded-full mx-auto" />
+          <Skeleton className="h-4 w-48 mx-auto" />
+        </div>
+      </div>
+    );
+  }
+
+  // If user is not logged in, prompt for sign-in or show restricted view
+  if (!user) {
+    return (
+      <div className="flex flex-1 flex-col items-center justify-center p-8 text-center min-h-screen">
+        <div className="bg-primary/5 p-12 rounded-2xl max-w-md w-full border border-primary/10 shadow-2xl">
+          <Lock className="w-16 h-16 text-accent mx-auto mb-6" />
+          <h2 className="text-3xl font-bold font-headline text-primary mb-4">Admin Access Only</h2>
+          <p className="text-muted-foreground mb-8 text-lg">
+            Please sign in to access the management dashboard and view secure business data.
+          </p>
+          <div className="flex flex-col gap-4">
+            <Button className="w-full h-12 text-lg font-headline" onClick={() => window.location.reload()}>
+              Retry Access
+            </Button>
+            <Button variant="outline" className="w-full h-12" asChild>
+              <Link href="/">Back to Home</Link>
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -201,7 +241,9 @@ const AdminDashboard = () => {
                   <FileText className="h-5 w-5 text-accent" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-3xl font-bold text-primary">{requests?.length ?? 0}</div>
+                  <div className="text-3xl font-bold text-primary">
+                    {isRequestsLoading ? <Skeleton className="h-8 w-12" /> : (requests?.length ?? 0)}
+                  </div>
                   <p className="text-xs text-muted-foreground mt-1">Pending quote inquiries</p>
                 </CardContent>
               </Card>
