@@ -31,7 +31,7 @@ export const FirebaseContext = createContext<FirebaseContextState | undefined>(u
 
 /**
  * Global Firebase Provider.
- * Handles authentication state and administrative clearance checks.
+ * Manages Auth state and real-time administrative clearance synchronization.
  */
 export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
   children,
@@ -46,13 +46,12 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
   const [userError, setUserError] = useState<Error | null>(null);
 
   useEffect(() => {
-    // Listen for Auth state changes
     const unsubscribeAuth = onAuthStateChanged(auth, async (firebaseUser) => {
       setUser(firebaseUser);
       
       if (firebaseUser) {
         setIsUserLoading(true);
-        // Set up a real-time listener for the Admin document to handle role changes instantly
+        // Real-time listener for the admin record ensures UI updates instantly if role changes.
         const adminRef = doc(firestore, 'Admins', firebaseUser.uid);
         const unsubscribeAdmin = onSnapshot(adminRef, (docSnap) => {
           if (docSnap.exists()) {
@@ -62,7 +61,6 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
           }
           setIsUserLoading(false);
         }, (err) => {
-          console.error("[FirebaseProvider] Error watching admin status:", err);
           setAdmin(null);
           setIsUserLoading(false);
         });
@@ -73,7 +71,6 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
         setIsUserLoading(false);
       }
     }, (error) => {
-      console.error("[FirebaseProvider] Auth error:", error);
       setUserError(error);
       setIsUserLoading(false);
     });
@@ -124,12 +121,12 @@ export const useAuth = () => {
     if (!auth) throw new Error("Auth not initialized");
     const result = await signInWithEmailAndPassword(auth, email, password);
     
-    // Immediate validation for dashboard access
+    // Explicit check for 'Admins' collection record immediately after login.
     if (firestore) {
       const adminDoc = await getDoc(doc(firestore, 'Admins', result.user.uid));
       if (!adminDoc.exists()) {
         await firebaseSignOut(auth);
-        throw new Error(`Access Denied: UID ${result.user.uid} is not present in the Admins registry.`);
+        throw new Error(`Access Denied: Your UID (${result.user.uid}) is not present in the Admins registry.`);
       }
     }
   };

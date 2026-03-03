@@ -2,39 +2,41 @@
 
 This is a premium Next.js application built for Soleman Construction, featuring a high-end architectural portfolio and an integrated admin management dashboard.
 
-## 🚀 FIRST-TIME SETUP: Super Admin Bootstrap
+## 🚀 DEPLOYMENT: Firebase App Hosting (Free Tier)
 
-To access the dashboard, you MUST manually authorize your account in the Firebase Console. This is a security measure to prevent public sign-ups.
+This app is designed to run on **Firebase App Hosting**. 
+
+1.  **Firebase Console**: Go to [Firebase Console](https://console.firebase.google.com/).
+2.  **Build**: Select **App Hosting** from the sidebar.
+3.  **Connect**: Connect your GitHub repository.
+4.  **Settings**: Firebase will automatically detect the Next.js configuration.
+5.  **Environment Variables**: Ensure `GEMINI_API_KEY` is set in the Firebase secrets manager if you use AI features in production.
+
+## 🔑 FIRST-TIME SETUP: Authorize Your Admin Account
+
+To access the dashboard, you MUST manually authorize your account in the Firestore Database.
 
 1.  **Create User**:
-    *   Go to [Firebase Console](https://console.firebase.google.com/) -> **Authentication** -> **Users**.
-    *   Click **Add User** and enter an email/password.
-    *   **Copy the UID** of the newly created user (e.g., `X1pGoLz2cBdcjLm4m4n8CE3kHn12`).
+    *   Go to **Authentication** -> **Users**.
+    *   Click **Add User** and enter your email/password.
+    *   **Copy the UID** of the new user.
 
 2.  **Authorize in Firestore**:
     *   Go to **Firestore Database**.
-    *   Click **Start collection** named `Admins` (CASE SENSITIVE - MUST BE CAPITALIZED).
-    *   **CRITICAL STEP**: When the "Add document" window appears:
-        *   **DO NOT click "Auto-ID"**.
-        *   **PASTE the UID** (from Step 1) directly into the **Document ID** field (the name of the document).
-    *   Add the following fields:
-        *   `uid` (string): [Paste the UID here again]
-        *   `email` (string): [The user email]
+    *   Create a collection named **`Admins`** (Capital "A").
+    *   **CRITICAL**: When adding the document, **do NOT use "Auto-ID"**.
+    *   **Paste your UID** as the **Document ID**.
+    *   Add fields:
+        *   `email` (string): your email
         *   `role` (string): `superadmin`
-        *   `createdAt` (timestamp): [Select "Server timestamp"]
+        *   `createdAt` (timestamp): Server timestamp
+        *   `uid` (string): your UID
 
-3.  **Verify Case Sensitivity**:
-    *   Ensure the collection name is `Admins`, not `admins` or `ADMINS`.
-    *   Ensure the role is `superadmin` exactly as written.
-
-4.  **Login**:
-    *   Return to the app and login at `/login`. 
-    *   *Check your browser's developer console (F12) for detailed logs if access is still denied.*
+3.  **Login**:
+    *   Navigate to `/login` on your deployed URL and enter your credentials.
 
 ## Tech Stack
-
 - **Framework**: Next.js 15 (App Router)
-- **Styling**: Tailwind CSS & Shadcn UI
 - **Backend**: Firebase (Firestore, Auth, Storage)
 - **AI**: Genkit (Gemini 2.5 Flash)
-- **Icons**: Lucide React
+- **Styling**: Tailwind CSS & Shadcn UI
