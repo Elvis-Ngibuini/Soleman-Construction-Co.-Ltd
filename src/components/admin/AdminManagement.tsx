@@ -37,7 +37,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
-import { Trash2, ShieldCheck, UserCog, MoreVertical, ShieldAlert, Shield, Info } from 'lucide-react';
+import { Trash2, ShieldCheck, UserCog, MoreVertical, ShieldAlert, Shield, Info, Mail } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 
 const AdminManagement = () => {
@@ -59,8 +59,8 @@ const AdminManagement = () => {
     if (targetAdmin.uid === admin?.uid) {
       toast({
         variant: 'destructive',
-        title: 'Invalid Action',
-        description: 'You cannot delete your own administrative account.',
+        title: 'Action Restrained',
+        description: 'Self-termination is prohibited for security stability.',
       });
       return;
     }
@@ -73,7 +73,7 @@ const AdminManagement = () => {
     const adminRef = doc(firestore, 'Admins', adminToDelete.uid);
     deleteDocumentNonBlocking(adminRef);
 
-    toast({ title: 'Staff Removed', description: `${adminToDelete.email} has been revoked of admin access.` });
+    toast({ title: 'Access Revoked', description: `Administrative privileges for ${adminToDelete.email} have been terminated.` });
     setAdminToDelete(null);
   };
 
@@ -82,8 +82,8 @@ const AdminManagement = () => {
     if (targetAdmin.uid === admin?.uid) {
       toast({
         variant: 'destructive',
-        title: 'Action Prohibited',
-        description: 'You cannot change your own role to prevent accidental lockout.',
+        title: 'Operation Denied',
+        description: 'Changing your own clearance level is locked to prevent session failure.',
       });
       return;
     }
@@ -92,23 +92,23 @@ const AdminManagement = () => {
     updateDocumentNonBlocking(adminRef, { role: newRole });
 
     toast({ 
-      title: 'Role Updated', 
-      description: `${targetAdmin.email} is now a ${newRole === 'superadmin' ? 'Super Admin' : 'Staff Admin'}.` 
+      title: 'Clearance Updated', 
+      description: `${targetAdmin.email} has been adjusted to ${newRole === 'superadmin' ? 'Super Admin' : 'Staff'}.` 
     });
   };
 
   if (isLoading || isUserLoading) {
     return (
-      <Card>
+      <Card className="border-none shadow-2xl bg-white/50 backdrop-blur-sm">
         <CardHeader>
-          <CardTitle>Staff Management</CardTitle>
-          <CardDescription>Loading administrator accounts...</CardDescription>
+          <CardTitle className="font-headline">Staff Protocol</CardTitle>
+          <CardDescription>Initialising personnel database...</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="space-y-2">
-            <Skeleton className="h-10 w-full" />
-            <Skeleton className="h-10 w-full" />
-            <Skeleton className="h-10 w-full" />
+          <div className="space-y-4">
+            <Skeleton className="h-16 w-full rounded-xl" />
+            <Skeleton className="h-16 w-full rounded-xl" />
+            <Skeleton className="h-16 w-full rounded-xl" />
           </div>
         </CardContent>
       </Card>
@@ -116,109 +116,111 @@ const AdminManagement = () => {
   }
 
   if (error) {
-    return <p className="text-destructive">Error loading staff: {error.message}</p>;
+    return <p className="text-destructive font-bold p-10 bg-destructive/5 rounded-xl border border-destructive/10">Synchronisation Failure: {error.message}</p>;
   }
 
   return (
     <>
-      <div className="space-y-6">
+      <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-1000">
         {!isSuperAdmin && (
-          <Alert className="bg-accent/5 border-accent/20">
-            <Info className="h-4 w-4 text-accent" />
-            <AlertTitle className="text-accent font-bold">Standard Admin Access</AlertTitle>
-            <AlertDescription className="text-muted-foreground text-xs font-body">
-              You are viewing the staff list with standard permissions. Promotion, demotion, and revocation of access are reserved for **Super Admins**.
+          <Alert className="bg-accent/5 border-accent/20 rounded-2xl p-6">
+            <Info className="h-5 w-5 text-accent" />
+            <AlertTitle className="text-accent font-bold font-headline text-lg">Staff Level Access</AlertTitle>
+            <AlertDescription className="text-muted-foreground text-sm mt-2 font-body max-w-2xl">
+              Personnel modifications and clearance adjustments are reserved for **Executive Super Admins**. Your current session is in Read-Only mode for the staff registry.
             </AlertDescription>
           </Alert>
         )}
 
-        <Card className="border-none shadow-lg">
-          <CardHeader>
-            <div className="flex items-center gap-3">
-              <div className="bg-accent/10 p-2 rounded-lg">
-                  <ShieldCheck className="w-6 h-6 text-accent" />
+        <Card className="border-none shadow-2xl shadow-primary/5 bg-white/80 backdrop-blur-xl rounded-3xl overflow-hidden">
+          <CardHeader className="p-10 pb-6">
+            <div className="flex items-center gap-6">
+              <div className="bg-accent/10 p-4 rounded-2xl shadow-inner shadow-accent/5">
+                  <ShieldCheck className="w-8 h-8 text-accent" />
               </div>
               <div>
-                <CardTitle className="font-headline text-2xl text-primary">Staff Management</CardTitle>
-                <CardDescription>
-                  View and manage users with dashboard access. 
-                  {isSuperAdmin && (
-                    <span className="block mt-1 text-xs font-bold text-accent uppercase tracking-tighter">
-                      As a Super Admin, you can promote/demote or revoke access for other staff.
-                    </span>
-                  )}
+                <CardTitle className="font-headline text-3xl text-primary tracking-tight">Staff Registry</CardTitle>
+                <CardDescription className="text-muted-foreground text-lg mt-1 font-body">
+                  Maintain and manage internal personnel access levels.
                 </CardDescription>
               </div>
             </div>
           </CardHeader>
-          <CardContent>
-            <div className="border rounded-xl overflow-hidden shadow-inner bg-muted/20">
+          <CardContent className="p-10 pt-0">
+            <div className="border border-primary/5 rounded-3xl overflow-hidden shadow-2xl shadow-primary/5 bg-white">
               <Table>
-                <TableHeader className="bg-muted/50">
-                  <TableRow>
-                    <TableHead className="font-bold">Email</TableHead>
-                    <TableHead className="font-bold">Role</TableHead>
-                    <TableHead className="font-bold">Date Joined</TableHead>
-                    <TableHead className="text-right font-bold">Actions</TableHead>
+                <TableHeader className="bg-muted/30">
+                  <TableRow className="hover:bg-transparent border-primary/5">
+                    <TableHead className="font-bold text-xs uppercase tracking-[0.2em] py-6 px-8">Administrator</TableHead>
+                    <TableHead className="font-bold text-xs uppercase tracking-[0.2em] py-6 px-8">Clearance</TableHead>
+                    <TableHead className="font-bold text-xs uppercase tracking-[0.2em] py-6 px-8">Enrolment Date</TableHead>
+                    <TableHead className="text-right font-bold text-xs uppercase tracking-[0.2em] py-6 px-8">Command</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {admins && admins.map((item) => (
-                    <TableRow key={item.uid} className="hover:bg-primary/5 transition-colors">
-                      <TableCell className="font-medium">
-                        <div className="flex flex-col">
-                          <span className="text-primary font-bold">{item.email}</span>
-                          <span className="text-[10px] text-muted-foreground font-mono uppercase tracking-tighter">{item.uid}</span>
+                    <TableRow key={item.uid} className="hover:bg-primary/[0.02] transition-colors border-primary/5 group">
+                      <TableCell className="py-8 px-8">
+                        <div className="flex items-center gap-4">
+                          <div className="h-10 w-10 rounded-full bg-primary/5 flex items-center justify-center border border-primary/10">
+                            <Mail className="h-4 w-4 text-primary/40" />
+                          </div>
+                          <div className="flex flex-col">
+                            <span className="text-primary font-bold text-base tracking-tight">{item.email}</span>
+                            <span className="text-[10px] text-muted-foreground font-mono uppercase tracking-tighter mt-0.5 opacity-60">{item.uid}</span>
+                          </div>
                         </div>
                       </TableCell>
-                      <TableCell>
-                        <Badge variant={item.role === 'superadmin' ? 'default' : 'secondary'} className="rounded-full px-3">
+                      <TableCell className="py-8 px-8">
+                        <Badge variant={item.role === 'superadmin' ? 'default' : 'secondary'} className={`rounded-full px-4 py-1 text-[10px] font-bold uppercase tracking-widest border-none ${
+                          item.role === 'superadmin' ? 'bg-accent text-white' : 'bg-primary/5 text-primary'
+                        }`}>
                           {item.role === 'superadmin' ? (
-                            <ShieldAlert className="w-3 h-3 mr-1 inline" />
+                            <ShieldAlert className="w-3 h-3 mr-2 inline" />
                           ) : (
-                            <UserCog className="w-3 h-3 mr-1 inline" />
+                            <UserCog className="w-3 h-3 mr-2 inline" />
                           )}
                           {item.role === 'superadmin' ? 'Super Admin' : 'Staff Admin'}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-muted-foreground text-sm">
+                      <TableCell className="text-muted-foreground text-sm py-8 px-8 font-medium">
                         {item.createdAt ? format(item.createdAt.toDate(), 'PPP') : 'N/A'}
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="text-right py-8 px-8">
                         {isSuperAdmin && item.uid !== admin?.uid ? (
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="icon">
-                                <MoreVertical className="h-4 w-4" />
+                              <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full hover:bg-primary/5">
+                                <MoreVertical className="h-5 w-5 text-muted-foreground" />
                               </Button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="w-48">
-                              <DropdownMenuLabel>Manage Staff</DropdownMenuLabel>
-                              <DropdownMenuSeparator />
+                            <DropdownMenuContent align="end" className="w-56 p-2 bg-white border-primary/10 shadow-3xl rounded-2xl">
+                              <DropdownMenuLabel className="px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Adjust clearance</DropdownMenuLabel>
+                              <DropdownMenuSeparator className="bg-primary/5" />
                               {item.role === 'admin' ? (
-                                <DropdownMenuItem onClick={() => handleChangeRole(item, 'superadmin')}>
-                                  <ShieldAlert className="mr-2 h-4 w-4 text-accent" />
-                                  <span>Promote to Super</span>
+                                <DropdownMenuItem onClick={() => handleChangeRole(item, 'superadmin')} className="py-3 px-4 rounded-xl cursor-pointer hover:bg-accent/5 group">
+                                  <ShieldAlert className="mr-3 h-4 w-4 text-accent transition-transform group-hover:scale-110" />
+                                  <span className="text-sm font-medium">Promote to Executive</span>
                                 </DropdownMenuItem>
                               ) : (
-                                <DropdownMenuItem onClick={() => handleChangeRole(item, 'admin')}>
-                                  <Shield className="mr-2 h-4 w-4" />
-                                  <span>Demote to Staff</span>
+                                <DropdownMenuItem onClick={() => handleChangeRole(item, 'admin')} className="py-3 px-4 rounded-xl cursor-pointer hover:bg-primary/5 group">
+                                  <Shield className="mr-3 h-4 w-4 text-primary transition-transform group-hover:scale-110" />
+                                  <span className="text-sm font-medium">Demote to Standard</span>
                                 </DropdownMenuItem>
                               )}
-                              <DropdownMenuSeparator />
+                              <DropdownMenuSeparator className="bg-primary/5" />
                               <DropdownMenuItem 
                                 onClick={() => handleDeleteAdmin(item)}
-                                className="text-destructive focus:text-destructive focus:bg-destructive/10"
+                                className="py-3 px-4 rounded-xl text-destructive focus:text-destructive focus:bg-destructive/5 cursor-pointer font-bold group"
                               >
-                                <Trash2 className="mr-2 h-4 w-4" />
-                                <span>Revoke Access</span>
+                                <Trash2 className="mr-3 h-4 w-4 transition-transform group-hover:scale-110" />
+                                <span className="text-sm">Revoke Clearance</span>
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
                         ) : (
-                          <span className="text-xs text-muted-foreground italic px-2">
-                            {item.uid === admin?.uid ? 'Current User' : 'Protected'}
+                          <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40 italic px-4">
+                            {item.uid === admin?.uid ? 'Current Session' : 'Protected Record'}
                           </span>
                         )}
                       </TableCell>
@@ -232,17 +234,20 @@ const AdminManagement = () => {
       </div>
 
       <AlertDialog open={!!adminToDelete} onOpenChange={(open) => !open && setAdminToDelete(null)}>
-        <AlertDialogContent className="rounded-2xl border-none shadow-2xl">
+        <AlertDialogContent className="rounded-[2.5rem] border-none shadow-3xl p-12 bg-white max-w-xl">
           <AlertDialogHeader>
-            <AlertDialogTitle className="font-headline text-2xl text-primary">Revoke Admin Access?</AlertDialogTitle>
-            <AlertDialogDescription className="text-base">
-              You are about to remove administrative privileges for <strong className="text-primary">{adminToDelete?.email}</strong>. This user will no longer be able to access this dashboard.
+            <div className="bg-destructive/10 p-6 rounded-[2rem] w-fit mb-8">
+              <ShieldAlert className="w-10 h-10 text-destructive" />
+            </div>
+            <AlertDialogTitle className="font-headline text-4xl text-primary leading-tight tracking-tight">Security Breach Risk: Revoke Access?</AlertDialogTitle>
+            <AlertDialogDescription className="text-lg text-muted-foreground mt-4 leading-relaxed font-body">
+              Confirming this command will immediately terminate all administrative privileges for <strong className="text-primary font-bold">{adminToDelete?.email}</strong>. This individual will be barred from console entry.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="gap-2">
-            <AlertDialogCancel className="rounded-lg">Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleConfirmDelete} className="bg-destructive hover:bg-destructive/90 rounded-lg font-bold">
-              Revoke Access
+          <AlertDialogFooter className="mt-12 gap-4">
+            <AlertDialogCancel className="rounded-2xl h-14 px-10 text-base font-headline border-primary/10 hover:bg-primary/5 transition-all">Abort</AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirmDelete} className="bg-destructive hover:bg-destructive/90 rounded-2xl h-14 px-10 text-base font-headline font-bold shadow-xl shadow-destructive/20 transition-all">
+              Execute Revocation
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

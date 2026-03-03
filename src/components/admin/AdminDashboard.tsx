@@ -5,7 +5,6 @@ import {
   useCollection,
   useFirebase,
   useMemoFirebase,
-  initiateAnonymousSignIn,
 } from '@/firebase';
 import { collection, collectionGroup } from 'firebase/firestore';
 import ReviewManagement from '@/components/admin/ReviewManagement';
@@ -25,7 +24,6 @@ import {
 } from '@/components/ui/card';
 import {
   LayoutDashboard,
-  FileText,
   MessageSquare,
   Building,
   Users,
@@ -37,6 +35,9 @@ import {
   LogIn,
   Mail,
   ShieldCheck,
+  TrendingUp,
+  Clock,
+  ExternalLink,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -47,6 +48,7 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarTrigger,
+  SidebarProvider,
 } from '@/components/ui/sidebar';
 import Link from 'next/link';
 import { Button } from '../ui/button';
@@ -58,7 +60,7 @@ const AdminDashboard = () => {
   const [activeTab, setActiveTab] = useState('dashboard');
   const { firestore, auth, user, admin, isUserLoading } = useFirebase();
 
-  // Data fetching for summary cards - only fire if user is an admin to avoid permission errors
+  // Data fetching for summary cards
   const { data: services } = useCollection(
     useMemoFirebase(
       () => (firestore && admin ? collection(firestore, 'services') : null),
@@ -71,27 +73,25 @@ const AdminDashboard = () => {
       [firestore, admin]
     )
   );
-  const { data: reviews } = useCollection(
-    useMemoFirebase(
-      () => (firestore && admin ? collection(firestore, 'reviews') : null),
-      [firestore, admin]
-    )
-  );
   const { data: messages } = useCollection(
     useMemoFirebase(
       () => (firestore && admin ? collection(firestore, 'contact_messages') : null),
       [firestore, admin]
     )
   );
-
-  // Authenticated collections: ONLY fetch if admin is present to avoid permission errors
   const { data: requests } = useCollection(
     useMemoFirebase(
       () => (firestore && admin ? collectionGroup(firestore, 'estimate_requests') : null),
       [firestore, admin]
     )
   );
-  
+  const { data: reviews } = useCollection(
+    useMemoFirebase(
+      () => (firestore && admin ? collection(firestore, 'reviews') : null),
+      [firestore, admin]
+    )
+  );
+
   const usersCount = useMemo(() => {
     if (!reviews && !requests) return 0;
     const userIds = new Set<string>();
@@ -101,114 +101,190 @@ const AdminDashboard = () => {
   }, [reviews, requests]);
 
   const navItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'homepage', label: 'Homepage', icon: Home },
+    { id: 'dashboard', label: 'Overview', icon: LayoutDashboard },
+    { id: 'homepage', label: 'Site Content', icon: Home },
     { id: 'services', label: 'Services', icon: Building },
-    { id: 'projects', label: 'Projects', icon: GalleryVertical },
+    { id: 'projects', label: 'Portfolio', icon: GalleryVertical },
     { id: 'roadmap', label: 'Roadmap', icon: ClipboardList },
-    { id: 'reviews', label: 'Reviews', icon: MessageSquare },
     { id: 'messages', label: 'Inquiries', icon: Mail },
-    { id: 'estimates', label: 'Estimates', icon: FileText },
+    { id: 'estimates', label: 'Estimates', icon: TrendingUp },
+    { id: 'reviews', label: 'Testimonials', icon: MessageSquare },
     { id: 'users', label: 'Client Base', icon: Users },
-    { id: 'staff', label: 'Staff Management', icon: ShieldCheck },
+    { id: 'staff', label: 'Permissions', icon: ShieldCheck },
   ];
-
-  const handleSignIn = () => {
-    if (auth) {
-      initiateAnonymousSignIn(auth);
-    }
-  };
 
   if (isUserLoading) {
     return (
-      <div className="flex flex-1 items-center justify-center min-h-screen">
-        <Skeleton className="h-12 w-12 rounded-full" />
+      <div className="flex h-svh w-full items-center justify-center bg-background">
+        <div className="flex flex-col items-center gap-4">
+          <Building2 className="h-12 w-12 animate-pulse text-accent" />
+          <p className="text-sm font-headline tracking-widest text-muted-foreground uppercase">Initialising Console...</p>
+        </div>
       </div>
     );
   }
 
   if (!user || !admin) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center p-8 text-center min-h-screen bg-[#0a0c10]">
-        <div className="bg-[#161b22] p-12 rounded-2xl max-w-md w-full border border-white/5 shadow-2xl">
-          <Lock className="w-16 h-16 text-accent mx-auto mb-6" />
-          <h2 className="text-3xl font-bold font-headline text-white mb-4">Admin Access Only</h2>
-          <p className="text-gray-400 mb-8 text-lg">Please sign in with authorized credentials to access management tools.</p>
-          <div className="flex flex-col gap-4">
-            <Button className="w-full h-12 text-lg font-headline bg-accent hover:bg-accent/90" asChild>
-              <Link href="/login"><LogIn className="mr-2 h-5 w-5" /> Sign In</Link>
+      <div className="flex h-svh w-full flex-col items-center justify-center p-8 text-center bg-[#0a0c10]">
+        <Card className="w-full max-w-md border-white/5 bg-[#161b22] shadow-2xl overflow-hidden relative">
+          <div className="absolute top-0 left-0 w-full h-1 bg-accent" />
+          <CardHeader className="pt-10">
+            <div className="mx-auto bg-accent/20 p-4 rounded-full w-fit mb-6">
+              <Lock className="w-10 h-10 text-accent" />
+            </div>
+            <CardTitle className="text-3xl font-bold font-headline text-white">Console Locked</CardTitle>
+            <CardDescription className="text-gray-400 text-lg mt-2">
+              Unauthorised access detected. Please sign in with staff credentials.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4 pb-10">
+            <Button className="h-12 text-lg font-headline bg-accent hover:bg-accent/90 shadow-lg" asChild>
+              <Link href="/login"><LogIn className="mr-2 h-5 w-5" /> Staff Login</Link>
             </Button>
-            <Button variant="outline" className="w-full h-12 border-white/10 text-white hover:bg-white/5" asChild>
-              <Link href="/">Back to Home</Link>
+            <Button variant="ghost" className="text-gray-500 hover:text-white" asChild>
+              <Link href="/">Back to Website</Link>
             </Button>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
       </div>
     );
   }
 
   return (
-    <>
-      <Sidebar>
-        <SidebarHeader>
-          <div className="flex items-center gap-2 p-2">
-            <Building2 className="w-6 h-6 text-accent" />
-            <h2 className="text-lg font-bold font-headline text-white">Soleman Admin</h2>
-          </div>
+    <div className="flex h-svh w-full overflow-hidden bg-background">
+      <Sidebar className="border-r border-sidebar-border shadow-2xl z-50">
+        <SidebarHeader className="p-6">
+          <Link href="/" className="flex items-center gap-3 group px-2">
+            <div className="bg-accent p-2 rounded-lg transition-all group-hover:rotate-[360deg] shadow-lg shadow-accent/20">
+              <Building2 className="h-5 w-5 text-white" />
+            </div>
+            <div className="flex flex-col">
+              <span className="text-sm font-bold font-headline tracking-tight text-white leading-none">Soleman</span>
+              <span className="text-[10px] font-bold text-accent uppercase tracking-widest mt-1">Console</span>
+            </div>
+          </Link>
         </SidebarHeader>
-        <SidebarContent>
-          <SidebarMenu>
+        <SidebarContent className="px-4">
+          <SidebarMenu className="gap-1">
             {navItems.map((item) => (
               <SidebarMenuItem key={item.id}>
                 <SidebarMenuButton
                   onClick={() => setActiveTab(item.id)}
                   isActive={activeTab === item.id}
-                  className="py-6 px-4"
+                  className={`py-6 px-4 rounded-xl transition-all duration-300 ${
+                    activeTab === item.id 
+                      ? 'bg-accent/10 text-accent shadow-sm' 
+                      : 'hover:bg-sidebar-accent text-sidebar-foreground/70 hover:text-white'
+                  }`}
                 >
-                  <item.icon className="w-5 h-5" />
-                  <span className="font-medium">{item.label}</span>
+                  <item.icon className={`w-5 h-5 transition-colors ${activeTab === item.id ? 'text-accent' : ''}`} />
+                  <span className="font-medium text-sm tracking-tight">{item.label}</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             ))}
           </SidebarMenu>
         </SidebarContent>
-        <SidebarFooter className="p-4 bg-primary/20">
+        <SidebarFooter className="p-4 mt-auto">
           <AdminProfile />
-          <Separator className="my-4 bg-white/10" />
-          <Button variant="outline" className="w-full border-white/20 text-white" asChild>
-            <Link href="/">Live Site</Link>
-          </Button>
         </SidebarFooter>
       </Sidebar>
-      <div className="flex flex-1 flex-col bg-background">
-        <header className="flex h-16 items-center border-b bg-card px-8">
-          <SidebarTrigger className="md:hidden" />
-          <h1 className="text-2xl font-bold font-headline capitalize">{activeTab}</h1>
-        </header>
-        <main className="flex flex-1 flex-col gap-8 p-8 overflow-y-auto">
-          {activeTab === 'dashboard' && (
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              <Card><CardHeader><CardTitle className="text-sm font-bold uppercase">Services</CardTitle></CardHeader><CardContent><div className="text-3xl font-bold">{services?.length ?? 0}</div></CardContent></Card>
-              <Card><CardHeader><CardTitle className="text-sm font-bold uppercase">Projects</CardTitle></CardHeader><CardContent><div className="text-3xl font-bold">{projects?.length ?? 0}</div></CardContent></Card>
-              <Card><CardHeader><CardTitle className="text-sm font-bold uppercase">Inquiries</CardTitle></CardHeader><CardContent><div className="text-3xl font-bold">{messages?.length ?? 0}</div></CardContent></Card>
-              <Card><CardHeader><CardTitle className="text-sm font-bold uppercase">Estimates</CardTitle></CardHeader><CardContent><div className="text-3xl font-bold">{requests?.length ?? 0}</div></CardContent></Card>
-              <Card><CardHeader><CardTitle className="text-sm font-bold uppercase">Reviews</CardTitle></CardHeader><CardContent><div className="text-3xl font-bold">{reviews?.length ?? 0}</div></CardContent></Card>
-              <Card><CardHeader><CardTitle className="text-sm font-bold uppercase">Active Clients</CardTitle></CardHeader><CardContent><div className="text-3xl font-bold">{usersCount}</div></CardContent></Card>
+
+      <main className="flex-1 flex flex-col overflow-hidden">
+        <header className="h-20 border-b bg-card/50 backdrop-blur-xl flex items-center justify-between px-10 sticky top-0 z-40">
+          <div className="flex items-center gap-4">
+            <SidebarTrigger className="md:hidden" />
+            <div className="flex flex-col">
+              <h1 className="text-2xl font-bold font-headline text-primary capitalize tracking-tight">{activeTab}</h1>
+              <div className="flex items-center gap-2 text-[10px] text-muted-foreground uppercase tracking-widest font-bold">
+                <Clock className="w-3 h-3" />
+                Updated: {new Date().toLocaleDateString()}
+              </div>
             </div>
-          )}
-          {activeTab === 'homepage' && <HomepageManagement />}
-          {activeTab === 'services' && <ServiceManagement />}
-          {activeTab === 'projects' && <ProjectManagement />}
-          {activeTab === 'roadmap' && <RoadmapManagement />}
-          {activeTab === 'reviews' && <ReviewManagement />}
-          {activeTab === 'messages' && <MessageManagement />}
-          {activeTab === 'estimates' && <EstimateRequestManagement />}
-          {activeTab === 'users' && <UserManagement />}
-          {activeTab === 'staff' && <AdminManagement />}
-        </main>
-      </div>
-    </>
+          </div>
+          <div className="flex items-center gap-4">
+            <Button variant="outline" size="sm" className="hidden lg:flex rounded-full border-primary/10 hover:bg-primary/5 gap-2 px-6" asChild>
+               <Link href="/" target="_blank"><ExternalLink className="w-4 h-4" /> Live Site</Link>
+            </Button>
+            <div className="h-10 w-10 rounded-full bg-accent/10 flex items-center justify-center border border-accent/20 animate-pulse">
+               <div className="h-2 w-2 rounded-full bg-accent" />
+            </div>
+          </div>
+        </header>
+
+        <div className="flex-1 overflow-y-auto p-10 bg-muted/20">
+          <div className="max-w-7xl mx-auto space-y-10">
+            {activeTab === 'dashboard' && (
+              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                <Card className="border-none shadow-xl shadow-primary/5 bg-white/50 backdrop-blur-sm group hover:scale-[1.02] transition-all">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest flex items-center gap-2">
+                      <Building className="w-3 h-3 text-accent" /> Portfolio
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-4xl font-bold font-headline text-primary">{projects?.length ?? 0}</div>
+                    <p className="text-[10px] text-muted-foreground mt-2 font-medium">ARCHITECTURAL WORKS</p>
+                  </CardContent>
+                </Card>
+                <Card className="border-none shadow-xl shadow-primary/5 bg-white/50 backdrop-blur-sm group hover:scale-[1.02] transition-all">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest flex items-center gap-2">
+                      <Mail className="w-3 h-3 text-accent" /> Inquiries
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-4xl font-bold font-headline text-primary">{messages?.length ?? 0}</div>
+                    <p className="text-[10px] text-muted-foreground mt-2 font-medium">GENERAL MESSAGES</p>
+                  </CardContent>
+                </Card>
+                <Card className="border-none shadow-xl shadow-primary/5 bg-white/50 backdrop-blur-sm group hover:scale-[1.02] transition-all">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest flex items-center gap-2">
+                      <TrendingUp className="w-3 h-3 text-accent" /> Pipeline
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-4xl font-bold font-headline text-primary">{requests?.length ?? 0}</div>
+                    <p className="text-[10px] text-muted-foreground mt-2 font-medium">ESTIMATE REQUESTS</p>
+                  </CardContent>
+                </Card>
+                <Card className="border-none shadow-xl shadow-primary/5 bg-white/50 backdrop-blur-sm group hover:scale-[1.02] transition-all">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest flex items-center gap-2">
+                      <Users className="w-3 h-3 text-accent" /> Audience
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-4xl font-bold font-headline text-primary">{usersCount}</div>
+                    <p className="text-[10px] text-muted-foreground mt-2 font-medium">UNIQUE CLIENTS</p>
+                  </CardContent>
+                </Card>
+              </div>
+            )}
+
+            <div className="animate-in fade-in slide-in-from-bottom-8 duration-700">
+              {activeTab === 'homepage' && <HomepageManagement />}
+              {activeTab === 'services' && <ServiceManagement />}
+              {activeTab === 'projects' && <ProjectManagement />}
+              {activeTab === 'roadmap' && <RoadmapManagement />}
+              {activeTab === 'reviews' && <ReviewManagement />}
+              {activeTab === 'messages' && <MessageManagement />}
+              {activeTab === 'estimates' && <EstimateRequestManagement />}
+              {activeTab === 'users' && <UserManagement />}
+              {activeTab === 'staff' && <AdminManagement />}
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
   );
 };
 
-export default AdminDashboard;
+export default function ProtectedDashboard() {
+  return (
+    <SidebarProvider>
+      <AdminDashboard />
+    </SidebarProvider>
+  );
+}
