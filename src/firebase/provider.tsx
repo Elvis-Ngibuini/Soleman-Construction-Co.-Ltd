@@ -43,21 +43,29 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      console.log("[FirebaseProvider] Auth state changed:", firebaseUser?.email || "No user");
       setUser(firebaseUser);
       
       if (firebaseUser) {
+        setIsUserLoading(true);
         try {
-          // Explicitly log the path we are checking to help the developer in the console
+          // Check both Admins (Capitalized) and admins (lowercase) for maximum robustness
           const adminPath = `Admins/${firebaseUser.uid}`;
-          console.log(`[FirebaseProvider] Verifying admin status at path: "${adminPath}"`);
+          console.log(`[FirebaseProvider] Fetching admin doc at: ${adminPath}`);
           
-          const adminDoc = await getDoc(doc(firestore, 'Admins', firebaseUser.uid));
+          let adminDoc = await getDoc(doc(firestore, 'Admins', firebaseUser.uid));
+          
+          if (!adminDoc.exists()) {
+            console.log(`[FirebaseProvider] Capitalized "Admins" not found, checking "admins" lowercase...`);
+            adminDoc = await getDoc(doc(firestore, 'admins', firebaseUser.uid));
+          }
           
           if (adminDoc.exists()) {
-            console.log(`[FirebaseProvider] Admin document found! Role: ${adminDoc.data().role}`);
-            setAdmin({ ...adminDoc.data(), uid: firebaseUser.uid } as AdminUser);
+            const data = adminDoc.data();
+            console.log(`[FirebaseProvider] Admin document found! Role: ${data.role}`);
+            setAdmin({ ...data, uid: firebaseUser.uid } as AdminUser);
           } else {
-            console.warn(`[FirebaseProvider] ACCESS DENIED: No document exists at exactly "${adminPath}". Please ensure the Document ID is the UID and the collection is named "Admins" (Case Sensitive).`);
+            console.warn(`[FirebaseProvider] ACCESS DENIED: No admin document found for UID ${firebaseUser.uid}.`);
             setAdmin(null);
           }
         } catch (err) {
@@ -70,6 +78,7 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
       
       setIsUserLoading(false);
     }, (error) => {
+      console.error("[FirebaseProvider] Auth error:", error);
       setUserError(error);
       setIsUserLoading(false);
     });
@@ -118,18 +127,21 @@ export const useAuth = () => {
   
   const signIn = async (email: string, password: string) => {
     if (!auth) throw new Error("Auth not initialized");
+    console.log("[useAuth] Attempting sign-in for:", email);
     const result = await signInWithEmailAndPassword(auth, email, password);
     const uid = result.user.uid;
     
     if (firestore) {
-      const adminPath = `Admins/${uid}`;
-      console.log(`[useAuth] Validating administrative record for: ${uid} at path: ${adminPath}`);
-      
-      const adminDoc = await getDoc(doc(firestore, 'Admins', uid));
+      // Immediate validation after sign-in
+      let adminDoc = await getDoc(doc(firestore, 'Admins', uid));
       if (!adminDoc.exists()) {
-        console.warn(`[useAuth] Validation failed. Document "${adminPath}" is missing in Firestore.`);
+        adminDoc = await getDoc(doc(firestore, 'admins', uid));
+      }
+      
+      if (!adminDoc.exists()) {
+        console.warn(`[useAuth] Access denied for ${uid}. No record in Admins collection.`);
         await firebaseSignOut(auth);
-        throw new Error(`Access denied. Your account (${uid}) is not registered as an administrator in Firestore. Please ensure you didn't use "Auto-ID" in the Firebase Console.`);
+        throw new Error(`Access denied. Your account is not registered in the staff registry.`);
       }
     }
   };

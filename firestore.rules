@@ -8,8 +8,7 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Helper: Check if user is an admin by looking at the 'Admins' collection.
-    // We check both casing variations to prevent setup mismatches.
+    // Comprehensive admin check that covers both casing variations for safety.
     function isAdmin() {
       return isSignedIn() && (
         exists(/databases/$(database)/documents/Admins/$(request.auth.uid)) ||
@@ -17,7 +16,7 @@ service cloud.firestore {
       );
     }
 
-    // Helper: Check if the requester is a superadmin
+    // Higher clearance check for personnel management.
     function isSuperAdmin() {
       return isAdmin() && (
         (exists(/databases/$(database)/documents/Admins/$(request.auth.uid)) && get(/databases/$(database)/documents/Admins/$(request.auth.uid)).data.role == 'superadmin') ||
@@ -29,11 +28,12 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    // --- Collection Group Rules (Must be at the top level) ---
+    // --- Collection Group Rules (Crucial for Dashboard Estimates) ---
 
-    // Allows Admin Dashboard to query all estimate requests across all users
     match /{path=**}/estimate_requests/{requestId} {
+      // Allows global reading of estimates for authenticated staff.
       allow read, list: if isAdmin();
+      // Users can still read/write their own individual requests via subcollection rules.
     }
 
     // --- Standard Path Rules ---

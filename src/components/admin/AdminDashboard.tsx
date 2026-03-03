@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo, useState } from 'react';
 import {
   useCollection,
   useFirebase,
@@ -40,7 +40,6 @@ import {
   Clock,
   ExternalLink,
   ShieldAlert,
-  AlertTriangle,
   Fingerprint,
 } from 'lucide-react';
 import {
@@ -56,14 +55,13 @@ import {
 import Link from 'next/link';
 import { Button } from '../ui/button';
 import AdminProfile from './AdminProfile';
-import { Skeleton } from '../ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 
 const AdminDashboard = () => {
   const [activeTab, setActiveTab] = useState('dashboard');
   const { firestore, user, admin, isUserLoading } = useFirebase();
 
-  // Data fetching for summary cards
+  // Data fetching for summary cards - only run when admin is confirmed
   const { data: services, error: servicesError } = useCollection(
     useMemoFirebase(
       () => (firestore && admin ? collection(firestore, 'services') : null),
@@ -312,21 +310,7 @@ const AdminDashboard = () => {
               {activeTab === 'roadmap' && <RoadmapManagement />}
               {activeTab === 'reviews' && <ReviewManagement />}
               {activeTab === 'messages' && <MessageManagement />}
-              {activeTab === 'estimates' && (
-                requestsError ? (
-                  <Card className="border-destructive/20 bg-destructive/5 rounded-3xl p-8">
-                    <CardContent className="pt-6 flex flex-col items-center gap-6 text-center">
-                      <div className="bg-destructive/10 p-4 rounded-2xl">
-                        <AlertTriangle className="h-10 w-10 text-destructive" />
-                      </div>
-                      <div>
-                        <p className="font-headline text-2xl font-bold text-primary mb-2">Data Synchronization Interrupted</p>
-                        <p className="text-muted-foreground max-w-lg">The security layer has denied access to estimate requests. This is likely due to the collection group security rules waiting for your Admin record to be correctly formatted in Firestore.</p>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ) : <EstimateRequestManagement />
-              )}
+              {activeTab === 'estimates' && <EstimateRequestManagement />}
               {activeTab === 'users' && <UserManagement />}
               {activeTab === 'staff' && <AdminManagement />}
             </div>
