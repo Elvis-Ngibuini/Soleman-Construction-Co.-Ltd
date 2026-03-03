@@ -47,7 +47,7 @@ const AdminManagement = () => {
 
   const adminsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
-    return query(collection(firestore, 'admins'), orderBy('createdAt', 'desc'));
+    return query(collection(firestore, 'Admins'), orderBy('createdAt', 'desc'));
   }, [firestore]);
 
   const { data: admins, isLoading, error } = useCollection<AdminUser>(adminsQuery);
@@ -70,7 +70,7 @@ const AdminManagement = () => {
   const handleConfirmDelete = async () => {
     if (!adminToDelete || !firestore) return;
 
-    const adminRef = doc(firestore, 'admins', adminToDelete.uid);
+    const adminRef = doc(firestore, 'Admins', adminToDelete.uid);
     deleteDocumentNonBlocking(adminRef);
 
     toast({ title: 'Staff Removed', description: `${adminToDelete.email} has been revoked of admin access.` });
@@ -88,7 +88,7 @@ const AdminManagement = () => {
       return;
     }
 
-    const adminRef = doc(firestore, 'admins', targetAdmin.uid);
+    const adminRef = doc(firestore, 'Admins', targetAdmin.uid);
     updateDocumentNonBlocking(adminRef, { role: newRole });
 
     toast({ 

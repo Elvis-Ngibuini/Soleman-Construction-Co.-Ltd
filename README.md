@@ -1,4 +1,3 @@
-
 # Soleman Construction Co. Ltd - High-End Portfolio
 
 This is a premium Next.js application built for Soleman Construction, featuring a high-end architectural portfolio and an integrated admin management dashboard.
@@ -14,7 +13,7 @@ To access the dashboard, you MUST manually authorize your account in the Firebas
 
 2.  **Authorize in Firestore**:
     *   Go to **Firestore Database**.
-    *   Click **Start collection** named `admins` (MUST BE LOWERCASE).
+    *   Click **Start collection** named `Admins` (CASE SENSITIVE - MUST BE CAPITALIZED).
     *   **CRITICAL STEP**: When the "Add document" window appears:
         *   **DO NOT click "Auto-ID"**.
         *   **PASTE the UID** (from Step 1) directly into the **Document ID** field (the name of the document).
@@ -25,7 +24,7 @@ To access the dashboard, you MUST manually authorize your account in the Firebas
         *   `createdAt` (timestamp): [Select "Server timestamp"]
 
 3.  **Verify Case Sensitivity**:
-    *   Ensure the collection name is `admins`, not `Admins` or `ADMINS`.
+    *   Ensure the collection name is `Admins`, not `admins` or `ADMINS`.
     *   Ensure the role is `superadmin` exactly as written.
 
 4.  **Login**:

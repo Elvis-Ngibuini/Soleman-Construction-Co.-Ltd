@@ -7,14 +7,14 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Helper: Check if user is an admin by verifying document in /admins/{uid}
+    // Helper: Check if user is an admin by verifying document in /Admins/{uid}
     function isAdmin() {
-      return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+      return isSignedIn() && exists(/databases/$(database)/documents/Admins/$(request.auth.uid));
     }
 
     // Helper: Check if the requester is a superadmin
     function isSuperAdmin() {
-      return isAdmin() && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'superadmin';
+      return isAdmin() && get(/databases/$(database)/documents/Admins/$(request.auth.uid)).data.role == 'superadmin';
     }
 
     // Helper: Check if user owns the document
@@ -23,7 +23,7 @@ service cloud.firestore {
     }
 
     // Admin Access Management
-    match /admins/{uid} {
+    match /Admins/{uid} {
       // Allow users to read their own admin record to verify status, or allow admins to list all
       allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
       allow write: if isSuperAdmin(); 

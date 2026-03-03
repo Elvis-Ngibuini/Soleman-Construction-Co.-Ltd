@@ -1,4 +1,3 @@
-
 {
   "entities": {
     "Admin": {
@@ -49,7 +48,7 @@
   "firestore": {
     "structure": [
       {
-        "path": "/admins/{uid}",
+        "path": "/Admins/{uid}",
         "definition": {
           "entityName": "Admin",
           "schema": { "$ref": "#/backend/entities/Admin" },

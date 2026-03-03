@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { createContext, useContext, ReactNode, useMemo, useState, useEffect } from 'react';
@@ -49,16 +48,16 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
       if (firebaseUser) {
         try {
           // Explicitly log the path we are checking to help the developer in the console
-          const adminPath = `admins/${firebaseUser.uid}`;
+          const adminPath = `Admins/${firebaseUser.uid}`;
           console.log(`[FirebaseProvider] Verifying admin status at path: "${adminPath}"`);
           
-          const adminDoc = await getDoc(doc(firestore, 'admins', firebaseUser.uid));
+          const adminDoc = await getDoc(doc(firestore, 'Admins', firebaseUser.uid));
           
           if (adminDoc.exists()) {
             console.log(`[FirebaseProvider] Admin document found! Role: ${adminDoc.data().role}`);
             setAdmin({ ...adminDoc.data(), uid: firebaseUser.uid } as AdminUser);
           } else {
-            console.warn(`[FirebaseProvider] ACCESS DENIED: No document exists at exactly "${adminPath}". Please ensure the Document ID is the UID and the collection is named "admins" (lowercase).`);
+            console.warn(`[FirebaseProvider] ACCESS DENIED: No document exists at exactly "${adminPath}". Please ensure the Document ID is the UID and the collection is named "Admins" (Case Sensitive).`);
             setAdmin(null);
           }
         } catch (err) {
@@ -123,10 +122,10 @@ export const useAuth = () => {
     const uid = result.user.uid;
     
     if (firestore) {
-      const adminPath = `admins/${uid}`;
+      const adminPath = `Admins/${uid}`;
       console.log(`[useAuth] Validating administrative record for: ${uid} at path: ${adminPath}`);
       
-      const adminDoc = await getDoc(doc(firestore, 'admins', uid));
+      const adminDoc = await getDoc(doc(firestore, 'Admins', uid));
       if (!adminDoc.exists()) {
         console.warn(`[useAuth] Validation failed. Document "${adminPath}" is missing in Firestore.`);
         await firebaseSignOut(auth);

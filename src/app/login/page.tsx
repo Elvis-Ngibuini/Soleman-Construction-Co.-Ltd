@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -95,7 +94,7 @@ export default function LoginPage() {
                         <ul className="text-[11px] space-y-2 text-blue-100/80 list-none p-0">
                           <li className="flex gap-2">
                             <ChevronRight className="h-3 w-3 mt-0.5 text-accent shrink-0" />
-                            <span>Collection Name must be <strong>admins</strong> (all lowercase).</span>
+                            <span>Collection Name must be <strong>Admins</strong> (Case Sensitive).</span>
                           </li>
                           <li className="flex gap-2">
                             <ChevronRight className="h-3 w-3 mt-0.5 text-accent shrink-0" />
