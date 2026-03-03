@@ -2,16 +2,7 @@
 
 This is a premium Next.js application built for Soleman Construction, featuring a high-end architectural portfolio and an integrated admin management dashboard.
 
-## Tech Stack & Languages
-
-- **Primary Language**: [TypeScript](https://www.typescriptlang.org/) (Strict mode)
-- **UI Framework**: [Next.js 15](https://nextjs.org/) (App Router)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/) & [Shadcn UI](https://ui.shadcn.com/)
-- **Backend Service**: [Firebase](https://firebase.google.com/) (Firestore, Auth, Storage)
-- **AI Integration**: [Genkit](https://firebase.google.com/docs/genkit)
-- **Icons**: [Lucide React](https://lucide.dev/)
-
-## 🚀 First-Time Setup: Super Admin Bootstrap
+## 🚀 FIRST-TIME SETUP: Super Admin Bootstrap
 
 To access the dashboard, you MUST manually authorize your account in the Firebase Console. This is a security measure to prevent public sign-ups.
 
@@ -33,14 +24,17 @@ To access the dashboard, you MUST manually authorize your account in the Firebas
 3.  **Login**:
     *   Return to the app and login at `/login`. You will now have full access.
 
+## Tech Stack
+
+- **Framework**: Next.js 15 (App Router)
+- **Styling**: Tailwind CSS & Shadcn UI
+- **Backend**: Firebase (Firestore, Auth, Storage)
+- **AI**: Genkit (Gemini 2.5 Flash)
+- **Icons**: Lucide React
+
 ## Project Structure
 
-- `src/app`: Next.js page routes and layouts.
-- `src/components`: Reusable UI components (Home, Admin, Layout, UI).
-- `src/firebase`: Firebase configuration, hooks, and non-blocking update utilities.
-- `src/types`: TypeScript interfaces for the application's data models.
-- `docs/backend.json`: The source-of-truth blueprint for data entities and database structure.
-
-## Getting Started
-
-To view the site, explore the landing page at `/`. To manage content, navigate to the `/admin` page (redirects to `/dashboard`).
+- `src/app`: Routes and layouts.
+- `src/components`: UI components (Home, Admin, Layout).
+- `src/firebase`: Firebase configuration and hooks.
+- `docs/backend.json`: Data models and database structure.
