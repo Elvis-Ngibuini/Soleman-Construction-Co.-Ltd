@@ -11,6 +11,22 @@ This is a premium Next.js application built for Soleman Construction, featuring 
 - **AI Integration**: [Genkit](https://firebase.google.com/docs/genkit)
 - **Icons**: [Lucide React](https://lucide.dev/)
 
+## First-Time Setup: Super Admin Bootstrap
+
+To access the dashboard, you must manually create a Super Admin in the Firebase Console:
+
+1. **Create User**: Go to Firebase Console -> Authentication -> Add User (Email/Password).
+2. **Copy UID**: Copy the UID of the newly created user.
+3. **Firestore Entry**:
+   - Go to Firestore Database.
+   - Create a collection named `admins`.
+   - Create a document with the **ID as the copied UID**.
+   - Add fields:
+     - `uid`: (string) [The UID]
+     - `email`: (string) [The User Email]
+     - `role`: (string) `superadmin`
+     - `createdAt`: (timestamp) [Current Date]
+
 ## Project Structure
 
 - `src/app`: Next.js page routes and layouts.

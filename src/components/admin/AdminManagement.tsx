@@ -37,7 +37,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
-import { Trash2, ShieldCheck, UserCog, MoreVertical, ShieldAlert, Shield } from 'lucide-react';
+import { Trash2, ShieldCheck, UserCog, MoreVertical, ShieldAlert, Shield, Info } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 
 const AdminManagement = () => {
   const { firestore, admin, isUserLoading } = useFirebase();
@@ -120,99 +121,115 @@ const AdminManagement = () => {
 
   return (
     <>
-      <Card className="border-none shadow-lg">
-        <CardHeader>
-          <div className="flex items-center gap-3">
-            <div className="bg-accent/10 p-2 rounded-lg">
-                <ShieldCheck className="w-6 h-6 text-accent" />
+      <div className="space-y-6">
+        {!isSuperAdmin && (
+          <Alert className="bg-accent/5 border-accent/20">
+            <Info className="h-4 w-4 text-accent" />
+            <AlertTitle className="text-accent font-bold">Standard Admin Access</AlertTitle>
+            <AlertDescription className="text-muted-foreground text-xs font-body">
+              You are viewing the staff list with standard permissions. Promotion, demotion, and revocation of access are reserved for **Super Admins**.
+            </AlertDescription>
+          </Alert>
+        )}
+
+        <Card className="border-none shadow-lg">
+          <CardHeader>
+            <div className="flex items-center gap-3">
+              <div className="bg-accent/10 p-2 rounded-lg">
+                  <ShieldCheck className="w-6 h-6 text-accent" />
+              </div>
+              <div>
+                <CardTitle className="font-headline text-2xl text-primary">Staff Management</CardTitle>
+                <CardDescription>
+                  View and manage users with dashboard access. 
+                  {isSuperAdmin && (
+                    <span className="block mt-1 text-xs font-bold text-accent uppercase tracking-tighter">
+                      As a Super Admin, you can promote/demote or revoke access for other staff.
+                    </span>
+                  )}
+                </CardDescription>
+              </div>
             </div>
-            <div>
-              <CardTitle className="font-headline text-2xl text-primary">Staff Management</CardTitle>
-              <CardDescription>
-                View and manage users with dashboard access. 
-                <span className="block mt-1 text-xs font-bold text-accent uppercase tracking-tighter">
-                  Super Admins can promote/demote or revoke access for other staff.
-                </span>
-              </CardDescription>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="border rounded-xl overflow-hidden shadow-inner bg-muted/20">
-            <Table>
-              <TableHeader className="bg-muted/50">
-                <TableRow>
-                  <TableHead className="font-bold">Email</TableHead>
-                  <TableHead className="font-bold">Role</TableHead>
-                  <TableHead className="font-bold">Date Joined</TableHead>
-                  <TableHead className="text-right font-bold">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {admins && admins.map((item) => (
-                  <TableRow key={item.uid} className="hover:bg-primary/5 transition-colors">
-                    <TableCell className="font-medium">
-                      <div className="flex flex-col">
-                        <span className="text-primary font-bold">{item.email}</span>
-                        <span className="text-[10px] text-muted-foreground font-mono uppercase tracking-tighter">{item.uid}</span>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={item.role === 'superadmin' ? 'default' : 'secondary'} className="rounded-full px-3">
-                        {item.role === 'superadmin' ? (
-                          <ShieldCheck className="w-3 h-3 mr-1 inline" />
-                        ) : (
-                          <UserCog className="w-3 h-3 mr-1 inline" />
-                        )}
-                        {item.role}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-muted-foreground text-sm">
-                      {item.createdAt ? format(item.createdAt.toDate(), 'PPP') : 'N/A'}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      {isSuperAdmin && item.uid !== admin?.uid ? (
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon">
-                              <MoreVertical className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="w-48">
-                            <DropdownMenuLabel>Manage Staff</DropdownMenuLabel>
-                            <DropdownMenuSeparator />
-                            {item.role === 'admin' ? (
-                              <DropdownMenuItem onClick={() => handleChangeRole(item, 'superadmin')}>
-                                <ShieldAlert className="mr-2 h-4 w-4 text-accent" />
-                                <span>Promote to Super</span>
-                              </DropdownMenuItem>
-                            ) : (
-                              <DropdownMenuItem onClick={() => handleChangeRole(item, 'admin')}>
-                                <Shield className="mr-2 h-4 w-4" />
-                                <span>Demote to Staff</span>
-                              </DropdownMenuItem>
-                            )}
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem 
-                              onClick={() => handleDeleteAdmin(item)}
-                              className="text-destructive focus:text-destructive focus:bg-destructive/10"
-                            >
-                              <Trash2 className="mr-2 h-4 w-4" />
-                              <span>Revoke Access</span>
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      ) : (
-                        <span className="text-xs text-muted-foreground italic px-2">Protected</span>
-                      )}
-                    </TableCell>
+          </CardHeader>
+          <CardContent>
+            <div className="border rounded-xl overflow-hidden shadow-inner bg-muted/20">
+              <Table>
+                <TableHeader className="bg-muted/50">
+                  <TableRow>
+                    <TableHead className="font-bold">Email</TableHead>
+                    <TableHead className="font-bold">Role</TableHead>
+                    <TableHead className="font-bold">Date Joined</TableHead>
+                    <TableHead className="text-right font-bold">Actions</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        </CardContent>
-      </Card>
+                </TableHeader>
+                <TableBody>
+                  {admins && admins.map((item) => (
+                    <TableRow key={item.uid} className="hover:bg-primary/5 transition-colors">
+                      <TableCell className="font-medium">
+                        <div className="flex flex-col">
+                          <span className="text-primary font-bold">{item.email}</span>
+                          <span className="text-[10px] text-muted-foreground font-mono uppercase tracking-tighter">{item.uid}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={item.role === 'superadmin' ? 'default' : 'secondary'} className="rounded-full px-3">
+                          {item.role === 'superadmin' ? (
+                            <ShieldAlert className="w-3 h-3 mr-1 inline" />
+                          ) : (
+                            <UserCog className="w-3 h-3 mr-1 inline" />
+                          )}
+                          {item.role === 'superadmin' ? 'Super Admin' : 'Staff Admin'}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-muted-foreground text-sm">
+                        {item.createdAt ? format(item.createdAt.toDate(), 'PPP') : 'N/A'}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {isSuperAdmin && item.uid !== admin?.uid ? (
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon">
+                                <MoreVertical className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-48">
+                              <DropdownMenuLabel>Manage Staff</DropdownMenuLabel>
+                              <DropdownMenuSeparator />
+                              {item.role === 'admin' ? (
+                                <DropdownMenuItem onClick={() => handleChangeRole(item, 'superadmin')}>
+                                  <ShieldAlert className="mr-2 h-4 w-4 text-accent" />
+                                  <span>Promote to Super</span>
+                                </DropdownMenuItem>
+                              ) : (
+                                <DropdownMenuItem onClick={() => handleChangeRole(item, 'admin')}>
+                                  <Shield className="mr-2 h-4 w-4" />
+                                  <span>Demote to Staff</span>
+                                </DropdownMenuItem>
+                              )}
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem 
+                                onClick={() => handleDeleteAdmin(item)}
+                                className="text-destructive focus:text-destructive focus:bg-destructive/10"
+                              >
+                                <Trash2 className="mr-2 h-4 w-4" />
+                                <span>Revoke Access</span>
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        ) : (
+                          <span className="text-xs text-muted-foreground italic px-2">
+                            {item.uid === admin?.uid ? 'Current User' : 'Protected'}
+                          </span>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
 
       <AlertDialog open={!!adminToDelete} onOpenChange={(open) => !open && setAdminToDelete(null)}>
         <AlertDialogContent className="rounded-2xl border-none shadow-2xl">
