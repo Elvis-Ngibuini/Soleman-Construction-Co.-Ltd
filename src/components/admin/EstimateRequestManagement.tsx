@@ -55,7 +55,8 @@ import {
   ClipboardCheck, 
   MessageSquareQuote,
   TrendingUp,
-  AlertTriangle
+  AlertTriangle,
+  Fingerprint
 } from 'lucide-react';
 
 const EstimateRequestManagement = () => {
@@ -122,12 +123,32 @@ const EstimateRequestManagement = () => {
 
   if (error) {
     return (
-      <Card className="border-none bg-destructive/5 p-10 text-center rounded-[2rem]">
-        <AlertTriangle className="w-12 h-12 text-destructive mx-auto mb-4" />
-        <h3 className="text-xl font-headline font-bold text-primary mb-2">Access Synchronization Failed</h3>
-        <p className="text-muted-foreground max-w-md mx-auto">
-          The security layer is preventing access to the central estimate registry. Please verify your Admin clearance.
-        </p>
+      <Card className="border-none bg-destructive/5 p-10 text-left rounded-[2rem] border border-destructive/20 shadow-2xl">
+        <div className="flex flex-col md:flex-row gap-8 items-start">
+          <div className="bg-destructive/10 p-6 rounded-[2rem] h-fit">
+            <AlertTriangle className="w-12 h-12 text-destructive" />
+          </div>
+          <div className="space-y-6 flex-1">
+            <div>
+              <h3 className="text-2xl font-headline font-bold text-primary tracking-tight">Access Synchronization Failed</h3>
+              <p className="text-muted-foreground mt-2 leading-relaxed">
+                The security layer is preventing access to the central estimate registry. This means Firestore's <strong>isAdmin</strong> check failed for your current session.
+              </p>
+            </div>
+            
+            <div className="bg-black/5 p-6 rounded-2xl space-y-4 border border-black/5 font-body">
+              <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-destructive">
+                <Fingerprint className="w-4 h-4" /> Your Current Session UID
+              </div>
+              <code className="block bg-white p-4 rounded-lg text-xs font-mono break-all text-primary border border-black/5 shadow-inner select-all">
+                {user?.uid}
+              </code>
+              <p className="text-sm text-muted-foreground italic">
+                Ensure there is a document in the <strong>Admins</strong> collection where the <strong>Document ID</strong> is exactly the string above.
+              </p>
+            </div>
+          </div>
+        </div>
       </Card>
     );
   }
