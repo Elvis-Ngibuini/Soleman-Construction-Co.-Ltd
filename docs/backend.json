@@ -1,298 +1,68 @@
 
 {
   "entities": {
+    "Admin": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Admin",
+      "type": "object",
+      "description": "Represents a user with administrative privileges.",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "role": { "type": "string", "enum": ["superadmin", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
     "ConstructionEstimateRequest": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "ConstructionEstimateRequest",
       "type": "object",
       "description": "Represents a user's request for a construction estimate.",
       "properties": {
-        "plotSize": {
-          "type": "string",
-          "description": "The size of the plot for the construction project (e.g., 50x100)."
-        },
-        "location": {
-          "type": "string",
-          "description": "The location of the construction project."
-        },
-        "numberOfBedrooms": {
-          "type": "number",
-          "description": "The desired number of bedrooms for the construction project."
-        },
-        "requestDate": {
-          "type": "string",
-          "description": "The date and time the estimate request was submitted.",
-          "format": "date-time"
-        },
-        "userId": {
-            "type": "string",
-            "description": "The UID of the user who submitted the request."
-        }
+        "plotSize": { "type": "string" },
+        "location": { "type": "string" },
+        "numberOfBedrooms": { "type": "number" },
+        "requestDate": { "type": "string", "format": "date-time" },
+        "userId": { "type": "string" }
       },
-      "required": [
-        "plotSize",
-        "location",
-        "numberOfBedrooms",
-        "requestDate",
-        "userId"
-      ]
+      "required": ["plotSize", "location", "numberOfBedrooms", "requestDate", "userId"]
     },
     "Project": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Project",
       "type": "object",
-      "description": "Represents a featured project in the portfolio.",
       "properties": {
-        "title": {
-          "type": "string",
-          "description": "The title of the project."
-        },
-        "description": {
-          "type": "string",
-          "description": "A short description of the project."
-        },
-        "imageUrl": {
-          "type": "string",
-          "description": "URL of the project image.",
-          "format": "uri"
-        },
-        "imageHint": {
-          "type": "string",
-          "description": "Keywords for AI image search."
-        },
-        "location": {
-          "type": "string",
-          "description": "Project location (e.g. Karen, Nairobi)."
-        },
-        "status": {
-          "type": "string",
-          "description": "Current status (e.g. Handed Over, In Progress)."
-        },
-        "timeline": {
-          "type": "string",
-          "description": "Completion time (e.g. 18 Months)."
-        }
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "imageUrl": { "type": "string", "format": "uri" },
+        "imageHint": { "type": "string" },
+        "location": { "type": "string" },
+        "status": { "type": "string" },
+        "timeline": { "type": "string" }
       },
-      "required": [
-        "title",
-        "description",
-        "imageUrl"
-      ]
-    },
-    "Service": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Service",
-      "type": "object",
-      "description": "Represents a service offered by Soleman Construction Co. Ltd.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the service."
-        },
-        "name": {
-          "type": "string",
-          "description": "Name of the service (e.g., Architecture & Design, Construction & Execution)."
-        },
-        "description": {
-          "type": "string",
-          "description": "Description of the service."
-        },
-        "icon": {
-          "type": "string",
-          "description": "Name of the icon associated with the service (from Lucide-React)."
-        }
-      },
-      "required": [
-        "id",
-        "name",
-        "description",
-        "icon"
-      ]
-    },
-    "Review": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Review",
-      "type": "object",
-      "description": "Represents a customer review and rating for the company.",
-      "properties": {
-        "userId": {
-          "type": "string",
-          "description": "The UID of the user who left the review."
-        },
-        "name": {
-          "type": "string",
-          "description": "Name of the person who left the review."
-        },
-        "reviewText": {
-          "type": "string",
-          "description": "The content of the review."
-        },
-        "rating": {
-          "type": "number",
-          "description": "A rating from 1 to 5."
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "The date and time the review was submitted.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "userId",
-        "name",
-        "reviewText",
-        "rating",
-        "createdAt"
-      ]
-    },
-    "ContactMessage": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "ContactMessage",
-      "type": "object",
-      "description": "Represents a general inquiry submitted via the contact form.",
-      "properties": {
-        "name": { "type": "string" },
-        "email": { "type": "string", "format": "email" },
-        "subject": { "type": "string" },
-        "message": { "type": "string" },
-        "submittedAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["name", "email", "subject", "message", "submittedAt"]
-    },
-    "RoadmapStep": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "RoadmapStep",
-      "type": "object",
-      "description": "Represents a single step in the company's construction process roadmap.",
-      "properties": {
-        "title": {
-          "type": "string",
-          "description": "The title of the roadmap step."
-        },
-        "description": {
-          "type": "string",
-          "description": "A short description of the step."
-        },
-        "icon": {
-          "type": "string",
-          "description": "Name of the icon for the step (from Lucide-React)."
-        },
-        "order": {
-          "type": "number",
-          "description": "The display order of the step."
-        }
-      },
-      "required": [
-        "title",
-        "description",
-        "icon",
-        "order"
-      ]
-    },
-    "HomePageContent": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "HomePageContent",
-      "type": "object",
-      "description": "Represents editable content for the homepage.",
-      "properties": {
-        "heroHeadline": { "type": "string" },
-        "heroSubheadline": { "type": "string" },
-        "heroBlueprintImageUrl": { "type": "string", "format": "uri" },
-        "heroRealImageUrl": { "type": "string", "format": "uri" },
-        "servicesHeadline": { "type": "string" },
-        "servicesSubheadline": { "type": "string" },
-        "projectsHeadline": { "type": "string" },
-        "projectsSubheadline": { "type": "string" },
-        "roadmapHeadline": { "type": "string" },
-        "roadmapSubheadline": { "type": "string" },
-        "reviewsHeadline": { "type": "string" },
-        "reviewsSubheadline": { "type": "string" },
-        "contactHeadline": { "type": "string" },
-        "contactSubheadline": { "type": "string" }
-      },
-      "required": [
-        "heroHeadline",
-        "heroSubheadline"
-      ]
+      "required": ["title", "description", "imageUrl"]
     }
   },
   "auth": {
-    "providers": [
-      "password",
-      "anonymous"
-    ]
+    "providers": ["password", "anonymous"]
   },
   "firestore": {
     "structure": [
       {
-        "path": "/services/{serviceId}",
+        "path": "/admins/{uid}",
         "definition": {
-          "entityName": "Service",
-          "schema": {
-            "$ref": "#/backend/entities/Service"
-          },
-          "description": "Represents services offered by Soleman Construction Co. Ltd."
+          "entityName": "Admin",
+          "schema": { "$ref": "#/backend/entities/Admin" },
+          "description": "Stores users with administrative roles."
         }
       },
       {
-        "path": "/users/{userId}/estimate_requests/{requestId}",
-        "definition": {
-          "entityName": "ConstructionEstimateRequest",
-          "schema": {
-            "$ref": "#/backend/entities/ConstructionEstimateRequest"
-          },
-          "description": "Represents a construction estimate request submitted by a user."
-        }
+        "path": "/services/{serviceId}",
+        "definition": { "entityName": "Service", "schema": { "$ref": "#/backend/entities/Service" }, "description": "Services offered." }
       },
       {
         "path": "/projects/{projectId}",
-        "definition": {
-          "entityName": "Project",
-          "schema": {
-            "$ref": "#/backend/entities/Project"
-          },
-          "description": "Stores featured projects for the portfolio gallery."
-        }
-      },
-      {
-        "path": "/reviews/{reviewId}",
-        "definition": {
-          "entityName": "Review",
-          "schema": {
-            "$ref": "#/backend/entities/Review"
-          },
-          "description": "Stores customer reviews and ratings."
-        }
-      },
-      {
-        "path": "/contact_messages/{messageId}",
-        "definition": {
-          "entityName": "ContactMessage",
-          "schema": {
-            "$ref": "#/backend/entities/ContactMessage"
-          },
-          "description": "Stores general contact inquiries."
-        }
-      },
-      {
-        "path": "/roadmap_steps/{stepId}",
-        "definition": {
-          "entityName": "RoadmapStep",
-          "schema": {
-            "$ref": "#/backend/entities/RoadmapStep"
-          },
-          "description": "Stores the steps for the company's plot-to-keys roadmap."
-        }
-      },
-      {
-        "path": "/site_content/{contentId}",
-        "definition": {
-          "entityName": "HomePageContent",
-          "schema": {
-            "$ref": "#/backend/entities/HomePageContent"
-          },
-          "description": "Stores editable content for various site sections."
-        }
+        "definition": { "entityName": "Project", "schema": { "$ref": "#/backend/entities/Project" }, "description": "Portfolio projects." }
       }
     ]
   }

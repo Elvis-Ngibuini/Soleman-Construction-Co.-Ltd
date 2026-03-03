@@ -1,12 +1,9 @@
-import AdminDashboard from '@/components/admin/AdminDashboard';
-import { SidebarProvider } from '@/components/ui/sidebar';
 
+import { redirect } from 'next/navigation';
+
+/**
+ * Legacy redirect to the new protected dashboard.
+ */
 export default function AdminPage() {
-  return (
-    <div className="min-h-screen bg-background">
-      <SidebarProvider>
-        <AdminDashboard />
-      </SidebarProvider>
-    </div>
-  );
+  redirect('/dashboard');
 }
