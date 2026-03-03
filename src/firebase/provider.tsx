@@ -48,14 +48,18 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
       
       if (firebaseUser) {
         try {
+          // Explicitly log the path we are checking to help the developer in the console
+          console.log(`[FirebaseProvider] Checking admin status at: admins/${firebaseUser.uid}`);
           const adminDoc = await getDoc(doc(firestore, 'admins', firebaseUser.uid));
           if (adminDoc.exists()) {
+            console.log(`[FirebaseProvider] Admin document found! Role: ${adminDoc.data().role}`);
             setAdmin({ ...adminDoc.data(), uid: firebaseUser.uid } as AdminUser);
           } else {
+            console.warn(`[FirebaseProvider] No document found at 'admins/${firebaseUser.uid}'. Access denied.`);
             setAdmin(null);
           }
         } catch (err) {
-          console.error("Error fetching admin status:", err);
+          console.error("[FirebaseProvider] Error fetching admin status:", err);
           setAdmin(null);
         }
       } else {
@@ -116,8 +120,10 @@ export const useAuth = () => {
     const uid = result.user.uid;
     
     if (firestore) {
+      console.log(`[useAuth] Validating administrative record for: ${uid}`);
       const adminDoc = await getDoc(doc(firestore, 'admins', uid));
       if (!adminDoc.exists()) {
+        console.warn(`[useAuth] Validation failed. Doc 'admins/${uid}' is missing.`);
         await firebaseSignOut(auth);
         throw new Error(`Access denied. Your account (${uid}) is not registered as an administrator in Firestore.`);
       }

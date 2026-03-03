@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Building2, Lock, Mail, AlertCircle, Loader2, HelpCircle, Clipboard, CheckCircle2 } from 'lucide-react';
+import { Building2, Lock, Mail, AlertCircle, Loader2, HelpCircle, Clipboard, CheckCircle2, ChevronRight } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
@@ -89,13 +89,25 @@ export default function LoginPage() {
                   <div className="bg-blue-900/20 border border-blue-500/30 p-5 rounded-lg space-y-4">
                     <div className="flex gap-3 text-sm text-blue-100">
                       <HelpCircle className="h-5 w-5 shrink-0 text-blue-400" />
-                      <div>
-                        <p className="font-bold mb-1">Authorization Needed</p>
-                        <p className="text-xs text-blue-200/80 leading-relaxed">
-                          Your account exists but isn't authorized. In Firestore, create a document in the <strong>admins</strong> collection using the ID below.
-                        </p>
+                      <div className="space-y-3">
+                        <p className="font-bold">Firestore Debug Checklist</p>
+                        <ul className="text-[11px] space-y-2 text-blue-100/80 list-none p-0">
+                          <li className="flex gap-2">
+                            <ChevronRight className="h-3 w-3 mt-0.5 text-accent shrink-0" />
+                            <span>Collection Name must be <strong>admins</strong> (lowercase).</span>
+                          </li>
+                          <li className="flex gap-2">
+                            <ChevronRight className="h-3 w-3 mt-0.5 text-accent shrink-0" />
+                            <span><strong>CRITICAL:</strong> The "Document ID" (the name of the document itself) must be the UID below.</span>
+                          </li>
+                          <li className="flex gap-2">
+                            <ChevronRight className="h-3 w-3 mt-0.5 text-accent shrink-0" />
+                            <span>Do <strong>NOT</strong> click "Auto-ID". If your document ID looks like <code>jH2x...</code>, it is WRONG.</span>
+                          </li>
+                        </ul>
                       </div>
                     </div>
+                    
                     <div className="flex items-center gap-2 bg-black/60 p-3 rounded border border-white/10 group">
                       <code className="text-[10px] text-accent flex-1 truncate font-mono">{extractedUid}</code>
                       <Button 
@@ -106,7 +118,7 @@ export default function LoginPage() {
                         onClick={() => copyUidToClipboard(extractedUid)}
                       >
                         {copied ? <CheckCircle2 className="h-3 w-3 text-green-400" /> : <Clipboard className="h-3 w-3" />}
-                        {copied ? "Copied" : "Copy"}
+                        {copied ? "Copied" : "Copy UID"}
                       </Button>
                     </div>
                   </div>
