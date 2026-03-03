@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Building2, Lock, Mail, AlertCircle, Loader2 } from 'lucide-react';
+import { Building2, Lock, Mail, AlertCircle, Loader2, HelpCircle } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import Link from 'next/link';
 
@@ -61,11 +61,22 @@ export default function LoginPage() {
         <form onSubmit={handleLogin}>
           <CardContent className="space-y-6 pt-6 px-8">
             {error && (
-              <Alert variant="destructive" className="bg-destructive/10 border-destructive/20 text-destructive-foreground">
-                <AlertCircle className="h-4 w-4" />
-                <AlertTitle>Access Denied</AlertTitle>
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
+              <div className="space-y-4">
+                <Alert variant="destructive" className="bg-destructive/10 border-destructive/20 text-destructive-foreground">
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertTitle>Access Denied</AlertTitle>
+                  <AlertDescription>{error}</AlertDescription>
+                </Alert>
+                
+                {error.includes("administrator privileges") && (
+                  <div className="bg-blue-900/20 border border-blue-500/30 p-4 rounded-lg flex gap-3 text-sm text-blue-200">
+                    <HelpCircle className="h-5 w-5 shrink-0 text-blue-400" />
+                    <p>
+                      <strong>First time?</strong> You must manually add your UID to the <code className="text-blue-300">admins</code> collection in the Firebase Console. See README for instructions.
+                    </p>
+                  </div>
+                )}
+              </div>
             )}
             
             <div className="space-y-4">

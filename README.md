@@ -11,21 +11,27 @@ This is a premium Next.js application built for Soleman Construction, featuring 
 - **AI Integration**: [Genkit](https://firebase.google.com/docs/genkit)
 - **Icons**: [Lucide React](https://lucide.dev/)
 
-## First-Time Setup: Super Admin Bootstrap
+## 🚀 First-Time Setup: Super Admin Bootstrap
 
-To access the dashboard, you must manually create a Super Admin in the Firebase Console:
+To access the dashboard, you MUST manually authorize your account in the Firebase Console. This is a security measure to prevent public sign-ups.
 
-1. **Create User**: Go to Firebase Console -> Authentication -> Add User (Email/Password).
-2. **Copy UID**: Copy the UID of the newly created user.
-3. **Firestore Entry**:
-   - Go to Firestore Database.
-   - Create a collection named `admins`.
-   - Create a document with the **ID as the copied UID**.
-   - Add fields:
-     - `uid`: (string) [The UID]
-     - `email`: (string) [The User Email]
-     - `role`: (string) `superadmin`
-     - `createdAt`: (timestamp) [Current Date]
+1.  **Create User**:
+    *   Go to [Firebase Console](https://console.firebase.google.com/) -> **Authentication** -> **Users**.
+    *   Click **Add User** and enter an email/password.
+    *   **Copy the UID** of the newly created user.
+
+2.  **Authorize in Firestore**:
+    *   Go to **Firestore Database**.
+    *   Click **Start collection** (if it doesn't exist) named `admins`.
+    *   Click **Add document** and use the **copied UID** as the **Document ID**.
+    *   Add the following fields:
+        *   `uid` (string): [Paste the UID here]
+        *   `email` (string): [The user email]
+        *   `role` (string): `superadmin`
+        *   `createdAt` (timestamp): [Select "Server timestamp" or a date]
+
+3.  **Login**:
+    *   Return to the app and login at `/login`. You will now have full access.
 
 ## Project Structure
 
@@ -37,4 +43,4 @@ To access the dashboard, you must manually create a Super Admin in the Firebase 
 
 ## Getting Started
 
-To view the site, explore the landing page at `/`. To manage content, navigate to the `/admin` page.
+To view the site, explore the landing page at `/`. To manage content, navigate to the `/admin` page (redirects to `/dashboard`).
