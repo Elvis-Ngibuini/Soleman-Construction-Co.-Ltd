@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -7,9 +8,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Building2, Lock, Mail, AlertCircle, Loader2, HelpCircle } from 'lucide-react';
+import { Building2, Lock, Mail, AlertCircle, Loader2, HelpCircle, Clipboard } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import Link from 'next/link';
+import { useToast } from '@/hooks/use-toast';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -18,6 +20,7 @@ export default function LoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { signIn } = useAuth();
   const router = useRouter();
+  const { toast } = useToast();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -29,7 +32,7 @@ export default function LoginPage() {
       router.push('/dashboard');
     } catch (err: any) {
       let message = "An unexpected error occurred.";
-      if (err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
+      if (err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential') {
         message = "Invalid email or password.";
       } else if (err.message) {
         message = err.message;
@@ -39,6 +42,17 @@ export default function LoginPage() {
       setIsSubmitting(false);
     }
   };
+
+  const copyUidToClipboard = (uid: string) => {
+    navigator.clipboard.writeText(uid);
+    toast({
+      title: "UID Copied",
+      description: "You can now paste this into the Firestore Document ID field.",
+    });
+  };
+
+  // Extract UID from error message if present for debugging
+  const extractedUid = error?.match(/\(([^)]+)\)/)?.[1];
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#0a0c10] p-4 font-body">
@@ -67,12 +81,26 @@ export default function LoginPage() {
                   <AlertDescription>{error}</AlertDescription>
                 </Alert>
                 
-                {error.includes("administrator privileges") && (
-                  <div className="bg-blue-900/20 border border-blue-500/30 p-4 rounded-lg flex gap-3 text-sm text-blue-200">
-                    <HelpCircle className="h-5 w-5 shrink-0 text-blue-400" />
-                    <p>
-                      <strong>First time?</strong> You must manually add your UID to the <code className="text-blue-300">admins</code> collection in the Firebase Console. See README for instructions.
-                    </p>
+                {extractedUid && (
+                  <div className="bg-blue-900/20 border border-blue-500/30 p-4 rounded-lg space-y-3">
+                    <div className="flex gap-3 text-sm text-blue-200">
+                      <HelpCircle className="h-5 w-5 shrink-0 text-blue-400" />
+                      <p>
+                        <strong>Bootstrap Required:</strong> This account exists but is not an admin. Copy the UID below and create a document with this ID in the <code className="text-blue-300">admins</code> Firestore collection.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 bg-black/40 p-2 rounded border border-white/5">
+                      <code className="text-[10px] text-blue-300 flex-1 truncate">{extractedUid}</code>
+                      <Button 
+                        type="button" 
+                        variant="ghost" 
+                        size="icon" 
+                        className="h-6 w-6 hover:bg-blue-500/20"
+                        onClick={() => copyUidToClipboard(extractedUid)}
+                      >
+                        <Clipboard className="h-3 w-3 text-blue-400" />
+                      </Button>
+                    </div>
                   </div>
                 )}
               </div>

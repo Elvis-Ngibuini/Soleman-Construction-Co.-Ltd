@@ -1,3 +1,4 @@
+
 # Soleman Construction Co. Ltd - High-End Portfolio
 
 This is a premium Next.js application built for Soleman Construction, featuring a high-end architectural portfolio and an integrated admin management dashboard.
@@ -13,16 +14,18 @@ To access the dashboard, you MUST manually authorize your account in the Firebas
 
 2.  **Authorize in Firestore**:
     *   Go to **Firestore Database**.
-    *   Click **Start collection** (if it doesn't exist) named `admins`.
-    *   Click **Add document** and use the **copied UID** as the **Document ID**.
+    *   Click **Start collection** (or select it) named `admins`.
+    *   Click **Add document**.
+    *   **CRITICAL**: Paste the **UID** as the **Document ID**. (Do not use "Auto-ID").
     *   Add the following fields:
-        *   `uid` (string): [Paste the UID here]
+        *   `uid` (string): [Paste the UID here again]
         *   `email` (string): [The user email]
         *   `role` (string): `superadmin`
-        *   `createdAt` (timestamp): [Select "Server timestamp" or a date]
+        *   `createdAt` (timestamp): [Select "Server timestamp" or pick a date]
 
 3.  **Login**:
-    *   Return to the app and login at `/login`. You will now have full access.
+    *   Return to the app and login at `/login`. 
+    *   *If you still see Access Denied*, copy the UID shown on the login page and ensure it matches the **Document ID** of your record in the `admins` collection exactly.
 
 ## Tech Stack
 

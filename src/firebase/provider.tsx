@@ -47,7 +47,6 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
       setUser(firebaseUser);
       
       if (firebaseUser) {
-        // Check if user is an admin
         try {
           const adminDoc = await getDoc(doc(firestore, 'admins', firebaseUser.uid));
           if (adminDoc.exists()) {
@@ -114,13 +113,13 @@ export const useAuth = () => {
   const signIn = async (email: string, password: string) => {
     if (!auth) throw new Error("Auth not initialized");
     const result = await signInWithEmailAndPassword(auth, email, password);
+    const uid = result.user.uid;
     
-    // Immediate check for admin role
     if (firestore) {
-      const adminDoc = await getDoc(doc(firestore, 'admins', result.user.uid));
+      const adminDoc = await getDoc(doc(firestore, 'admins', uid));
       if (!adminDoc.exists()) {
         await firebaseSignOut(auth);
-        throw new Error("Access denied. You do not have administrator privileges.");
+        throw new Error(`Access denied. Your account (${uid}) is not registered as an administrator in Firestore.`);
       }
     }
   };
