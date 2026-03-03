@@ -41,6 +41,7 @@ import {
   ExternalLink,
   ShieldAlert,
   AlertTriangle,
+  Fingerprint,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -219,13 +220,39 @@ const AdminDashboard = () => {
         <div className="flex-1 overflow-y-auto p-10 bg-muted/20">
           <div className="max-w-7xl mx-auto space-y-10">
             {hasPermissionError && (
-              <Alert variant="destructive" className="bg-destructive/10 border-destructive/20 text-destructive-foreground p-6 rounded-2xl">
-                <ShieldAlert className="h-5 w-5" />
-                <AlertTitle className="font-headline font-bold text-lg">Security Protocol Interrupted</AlertTitle>
-                <AlertDescription className="mt-2 text-sm opacity-90">
-                  Some data streams were denied by the security engine. This usually indicates that while you are signed in, your UID is not correctly matched in the <strong>Admins</strong> collection in Firestore. 
-                  Please verify your <strong>Document ID</strong> matches your <strong>UID</strong> exactly.
-                </AlertDescription>
+              <Alert variant="destructive" className="bg-destructive/10 border-destructive/20 text-destructive-foreground p-8 rounded-[2rem] shadow-2xl border-none">
+                <div className="flex gap-6">
+                  <div className="bg-destructive/20 p-4 rounded-2xl h-fit">
+                    <ShieldAlert className="h-8 w-8 text-destructive" />
+                  </div>
+                  <div className="space-y-4 flex-1">
+                    <div>
+                      <AlertTitle className="font-headline font-bold text-2xl tracking-tight">Security Engine: Access Denied</AlertTitle>
+                      <AlertDescription className="mt-2 text-base opacity-90 leading-relaxed">
+                        The Firestore Security layer has blocked one or more data streams. This typically indicates a mismatch between your Auth session and your <strong>Admins</strong> record.
+                      </AlertDescription>
+                    </div>
+                    
+                    <div className="bg-black/20 p-6 rounded-2xl space-y-4 border border-white/5">
+                      <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-destructive">
+                        <Fingerprint className="w-4 h-4" /> Current Session ID
+                      </div>
+                      <code className="block bg-black/40 p-3 rounded-lg text-xs font-mono break-all text-white/80 border border-white/5">
+                        {user?.uid}
+                      </code>
+                      <div className="flex flex-col gap-2 text-sm text-white/60">
+                         <div className="flex items-center gap-2">
+                           <div className="h-1.5 w-1.5 rounded-full bg-accent" />
+                           <span>Verify collection is named <strong>Admins</strong> (Case Sensitive).</span>
+                         </div>
+                         <div className="flex items-center gap-2">
+                           <div className="h-1.5 w-1.5 rounded-full bg-accent" />
+                           <span>Ensure <strong>Document ID</strong> matches the ID above exactly.</span>
+                         </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </Alert>
             )}
 

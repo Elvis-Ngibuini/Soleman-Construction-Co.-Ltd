@@ -7,8 +7,8 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Helper: Check if user is an admin by verifying document in /Admins/{uid} or /admins/{uid}
-    // Checking both handles common capitalization discrepancies during setup.
+    // Helper: Check if user is an admin
+    // This helper checks both 'Admins' and 'admins' to handle setup discrepancies.
     function isAdmin() {
       return isSignedIn() && (
         exists(/databases/$(database)/documents/Admins/$(request.auth.uid)) ||
@@ -31,7 +31,6 @@ service cloud.firestore {
 
     // Admin Access Management
     match /Admins/{uid} {
-      // Allow users to read their own admin record to verify status, or allow admins to list all
       allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
       allow write: if isSuperAdmin(); 
     }
@@ -85,8 +84,9 @@ service cloud.firestore {
     }
 
     // Collection Group for Admin Dashboard Overview
+    // Specifically matching the collection name for group queries
     match /{path=**}/estimate_requests/{requestId} {
-      allow list: if isAdmin();
+      allow read, list: if isAdmin();
     }
   }
 }
