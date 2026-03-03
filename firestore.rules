@@ -1,4 +1,3 @@
-
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -13,18 +12,23 @@ service cloud.firestore {
       return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
 
+    // Helper: Check if the requester is a superadmin
+    function isSuperAdmin() {
+      return isAdmin() && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'superadmin';
+    }
+
     // Helper: Check if user owns the document
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    // Admin Access
+    // Admin Access Management
     match /admins/{uid} {
-      allow read: if isOwner(uid);
-      allow write: if false; // Only manageable via Firebase Console or Admin SDK for security
+      allow read: if isAdmin(); // Admins can see the list of other admins
+      allow write: if isSuperAdmin(); // Only superadmins can manage other admins via the app
     }
 
-    // Public Read, Admin Write
+    // Public Content: Read for everyone, Admin write
     match /services/{serviceId} {
       allow read: if true;
       allow write: if isAdmin();
@@ -45,12 +49,13 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Public Create, Admin Read/Delete
+    // Inquiries: Anyone can create, only Admin can manage
     match /contact_messages/{messageId} {
       allow create: if true;
       allow read, delete: if isAdmin();
     }
 
+    // Reviews: Anyone can read, signed-in users can create
     match /reviews/{reviewId} {
       allow read: if true;
       allow create: if isSignedIn();
@@ -66,7 +71,7 @@ service cloud.firestore {
       }
     }
 
-    // Collection Group for Admin Overview
+    // Collection Group for Admin Dashboard Overview
     match /{path=**}/estimate_requests/{requestId} {
       allow list: if isAdmin();
     }

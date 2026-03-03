@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useMemo, useState } from 'react';
@@ -17,6 +16,7 @@ import UserManagement from '@/components/admin/UserManagement';
 import ProjectManagement from '@/components/admin/ProjectManagement';
 import RoadmapManagement from '@/components/admin/RoadmapManagement';
 import HomepageManagement from '@/components/admin/HomepageManagement';
+import AdminManagement from '@/components/admin/AdminManagement';
 import {
   Card,
   CardContent,
@@ -36,6 +36,7 @@ import {
   Lock,
   LogIn,
   Mail,
+  ShieldCheck,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -55,7 +56,7 @@ import { Skeleton } from '../ui/skeleton';
 
 const AdminDashboard = () => {
   const [activeTab, setActiveTab] = useState('dashboard');
-  const { firestore, auth, user, isUserLoading } = useFirebase();
+  const { firestore, auth, user, admin, isUserLoading } = useFirebase();
 
   // Data fetching for summary cards
   const { data: services } = useCollection(
@@ -84,7 +85,7 @@ const AdminDashboard = () => {
   );
 
   // Authenticated collections: ONLY fetch if user is present to avoid permission errors
-  const { data: requests, isLoading: isRequestsLoading } = useCollection(
+  const { data: requests } = useCollection(
     useMemoFirebase(
       () => (firestore && user ? collectionGroup(firestore, 'estimate_requests') : null),
       [firestore, user]
@@ -108,7 +109,8 @@ const AdminDashboard = () => {
     { id: 'reviews', label: 'Reviews', icon: MessageSquare },
     { id: 'messages', label: 'Inquiries', icon: Mail },
     { id: 'estimates', label: 'Estimates', icon: FileText },
-    { id: 'users', label: 'Users', icon: Users },
+    { id: 'users', label: 'Client Base', icon: Users },
+    { id: 'staff', label: 'Staff Management', icon: ShieldCheck },
   ];
 
   const handleSignIn = () => {
@@ -131,10 +133,10 @@ const AdminDashboard = () => {
         <div className="bg-primary/5 p-12 rounded-2xl max-w-md w-full border border-primary/10 shadow-2xl">
           <Lock className="w-16 h-16 text-accent mx-auto mb-6" />
           <h2 className="text-3xl font-bold font-headline text-primary mb-4">Admin Access Only</h2>
-          <p className="text-muted-foreground mb-8 text-lg">Sign in to manage your high-end portfolio data.</p>
+          <p className="text-muted-foreground mb-8 text-lg">Please sign in to access the management dashboard and view secure business data.</p>
           <div className="flex flex-col gap-4">
             <Button className="w-full h-12 text-lg font-headline" onClick={handleSignIn}>
-              <LogIn className="mr-2 h-5 w-5" /> Sign In
+              <LogIn className="mr-2 h-5 w-5" /> Sign In as Admin
             </Button>
             <Button variant="outline" className="w-full h-12" asChild>
               <Link href="/">Back to Home</Link>
@@ -191,7 +193,7 @@ const AdminDashboard = () => {
               <Card><CardHeader><CardTitle className="text-sm font-bold uppercase">Inquiries</CardTitle></CardHeader><CardContent><div className="text-3xl font-bold">{messages?.length ?? 0}</div></CardContent></Card>
               <Card><CardHeader><CardTitle className="text-sm font-bold uppercase">Estimates</CardTitle></CardHeader><CardContent><div className="text-3xl font-bold">{requests?.length ?? 0}</div></CardContent></Card>
               <Card><CardHeader><CardTitle className="text-sm font-bold uppercase">Reviews</CardTitle></CardHeader><CardContent><div className="text-3xl font-bold">{reviews?.length ?? 0}</div></CardContent></Card>
-              <Card><CardHeader><CardTitle className="text-sm font-bold uppercase">Active Users</CardTitle></CardHeader><CardContent><div className="text-3xl font-bold">{usersCount}</div></CardContent></Card>
+              <Card><CardHeader><CardTitle className="text-sm font-bold uppercase">Active Clients</CardTitle></CardHeader><CardContent><div className="text-3xl font-bold">{usersCount}</div></CardContent></Card>
             </div>
           )}
           {activeTab === 'homepage' && <HomepageManagement />}
@@ -202,6 +204,7 @@ const AdminDashboard = () => {
           {activeTab === 'messages' && <MessageManagement />}
           {activeTab === 'estimates' && <EstimateRequestManagement />}
           {activeTab === 'users' && <UserManagement />}
+          {activeTab === 'staff' && <AdminManagement />}
         </main>
       </div>
     </>
