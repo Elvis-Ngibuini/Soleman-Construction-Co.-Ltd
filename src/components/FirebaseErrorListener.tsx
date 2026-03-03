@@ -3,37 +3,40 @@
 import { useState, useEffect } from 'react';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+import { usePathname } from 'next/navigation';
 
 /**
  * An invisible component that listens for globally emitted 'permission-error' events.
- * It throws any received error to be caught by Next.js's global-error.tsx.
+ * It throws any received error to be caught by Next.js's global-error.tsx,
+ * but only on non-dashboard pages to allow for graceful handling in the admin area.
  */
 export function FirebaseErrorListener() {
-  // Use the specific error type for the state for type safety.
   const [error, setError] = useState<FirestorePermissionError | null>(null);
+  const pathname = usePathname();
 
   useEffect(() => {
-    // The callback now expects a strongly-typed error, matching the event payload.
     const handleError = (error: FirestorePermissionError) => {
-      // Set error in state to trigger a re-render.
+      // In development, we always log the error for visibility
+      if (process.env.NODE_ENV === 'development') {
+        console.error("[FirebaseErrorListener] Intercepted permission error:", error.message);
+      }
+      
+      // Set error in state to potentially trigger a throw
       setError(error);
     };
 
-    // The typed emitter will enforce that the callback for 'permission-error'
-    // matches the expected payload type (FirestorePermissionError).
     errorEmitter.on('permission-error', handleError);
 
-    // Unsubscribe on unmount to prevent memory leaks.
     return () => {
       errorEmitter.off('permission-error', handleError);
     };
   }, []);
 
-  // On re-render, if an error exists in state, throw it.
-  if (error) {
+  // On non-dashboard routes, we throw to surface security rule issues for fixes.
+  // In the dashboard, we let the UI handle the error state gracefully.
+  if (error && !pathname?.startsWith('/dashboard')) {
     throw error;
   }
 
-  // This component renders nothing.
   return null;
 }
