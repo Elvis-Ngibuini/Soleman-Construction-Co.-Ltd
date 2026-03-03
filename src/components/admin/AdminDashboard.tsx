@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import {
   useCollection,
   useFirebase,
@@ -21,6 +21,7 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
+  CardDescription,
 } from '@/components/ui/card';
 import {
   LayoutDashboard,
@@ -38,6 +39,8 @@ import {
   TrendingUp,
   Clock,
   ExternalLink,
+  ShieldAlert,
+  AlertTriangle,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -48,49 +51,50 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarTrigger,
-  SidebarProvider,
 } from '@/components/ui/sidebar';
 import Link from 'next/link';
 import { Button } from '../ui/button';
-import { Separator } from '../ui/separator';
 import AdminProfile from './AdminProfile';
 import { Skeleton } from '../ui/skeleton';
+import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 
 const AdminDashboard = () => {
   const [activeTab, setActiveTab] = useState('dashboard');
-  const { firestore, auth, user, admin, isUserLoading } = useFirebase();
+  const { firestore, user, admin, isUserLoading } = useFirebase();
 
   // Data fetching for summary cards
-  const { data: services } = useCollection(
+  const { data: services, error: servicesError } = useCollection(
     useMemoFirebase(
       () => (firestore && admin ? collection(firestore, 'services') : null),
       [firestore, admin]
     )
   );
-  const { data: projects } = useCollection(
+  const { data: projects, error: projectsError } = useCollection(
     useMemoFirebase(
       () => (firestore && admin ? collection(firestore, 'projects') : null),
       [firestore, admin]
     )
   );
-  const { data: messages } = useCollection(
+  const { data: messages, error: messagesError } = useCollection(
     useMemoFirebase(
       () => (firestore && admin ? collection(firestore, 'contact_messages') : null),
       [firestore, admin]
     )
   );
-  const { data: requests } = useCollection(
+  const { data: requests, error: requestsError } = useCollection(
     useMemoFirebase(
       () => (firestore && admin ? collectionGroup(firestore, 'estimate_requests') : null),
       [firestore, admin]
     )
   );
-  const { data: reviews } = useCollection(
+  const { data: reviews, error: reviewsError } = useCollection(
     useMemoFirebase(
       () => (firestore && admin ? collection(firestore, 'reviews') : null),
       [firestore, admin]
     )
   );
+
+  const hasPermissionError = !!(servicesError || projectsError || messagesError || requestsError || reviewsError);
 
   const usersCount = useMemo(() => {
     if (!reviews && !requests) return 0;
@@ -214,6 +218,17 @@ const AdminDashboard = () => {
 
         <div className="flex-1 overflow-y-auto p-10 bg-muted/20">
           <div className="max-w-7xl mx-auto space-y-10">
+            {hasPermissionError && (
+              <Alert variant="destructive" className="bg-destructive/10 border-destructive/20 text-destructive-foreground p-6 rounded-2xl">
+                <ShieldAlert className="h-5 w-5" />
+                <AlertTitle className="font-headline font-bold text-lg">Security Protocol Interrupted</AlertTitle>
+                <AlertDescription className="mt-2 text-sm opacity-90">
+                  Some data streams were denied by the security engine. This usually indicates that while you are signed in, your UID is not correctly matched in the <strong>Admins</strong> collection in Firestore. 
+                  Please verify your <strong>Document ID</strong> matches your <strong>UID</strong> exactly.
+                </AlertDescription>
+              </Alert>
+            )}
+
             {activeTab === 'dashboard' && (
               <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
                 <Card className="border-none shadow-xl shadow-primary/5 bg-white/50 backdrop-blur-sm group hover:scale-[1.02] transition-all">
@@ -270,7 +285,19 @@ const AdminDashboard = () => {
               {activeTab === 'roadmap' && <RoadmapManagement />}
               {activeTab === 'reviews' && <ReviewManagement />}
               {activeTab === 'messages' && <MessageManagement />}
-              {activeTab === 'estimates' && <EstimateRequestManagement />}
+              {activeTab === 'estimates' && (
+                requestsError ? (
+                  <Card className="border-destructive/20 bg-destructive/5">
+                    <CardContent className="pt-6 flex items-center gap-4">
+                      <AlertTriangle className="h-8 w-8 text-destructive" />
+                      <div>
+                        <p className="font-bold text-destructive">Data Access Denied</p>
+                        <p className="text-sm text-muted-foreground">The security engine denied access to estimate requests. Verify your Admin role status.</p>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ) : <EstimateRequestManagement />
+              )}
               {activeTab === 'users' && <UserManagement />}
               {activeTab === 'staff' && <AdminManagement />}
             </div>
@@ -281,10 +308,4 @@ const AdminDashboard = () => {
   );
 };
 
-export default function ProtectedDashboard() {
-  return (
-    <SidebarProvider>
-      <AdminDashboard />
-    </SidebarProvider>
-  );
-}
+export default AdminDashboard;
