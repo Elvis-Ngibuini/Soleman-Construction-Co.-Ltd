@@ -8,43 +8,33 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Comprehensive admin check that covers both casing variations for safety.
+    // Simplest possible admin check: document must exist in 'Admins' collection.
     function isAdmin() {
-      return isSignedIn() && (
-        exists(/databases/$(database)/documents/Admins/$(request.auth.uid)) ||
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-      );
+      return isSignedIn() && exists(/databases/$(database)/documents/Admins/$(request.auth.uid));
     }
 
-    // Higher clearance check for personnel management.
+    // Check if the user has a 'superadmin' role.
     function isSuperAdmin() {
-      return isAdmin() && (
-        (exists(/databases/$(database)/documents/Admins/$(request.auth.uid)) && get(/databases/$(database)/documents/Admins/$(request.auth.uid)).data.role == 'superadmin') ||
-        (exists(/databases/$(database)/documents/admins/$(request.auth.uid)) && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'superadmin')
-      );
+      return isAdmin() && get(/databases/$(database)/documents/Admins/$(request.auth.uid)).data.role == 'superadmin';
     }
 
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    // --- Collection Group Rules (Crucial for Dashboard Estimates) ---
-
+    // --- Collection Group Rules (Estimates) ---
+    // This allows the collectionGroup query in the dashboard to function.
     match /{path=**}/estimate_requests/{requestId} {
-      // Allows global reading of estimates for authenticated staff.
       allow read, list: if isAdmin();
-      // Users can still read/write their own individual requests via subcollection rules.
+      // Allow users to create their own requests
+      allow create: if isSignedIn();
     }
 
     // --- Standard Path Rules ---
 
     match /Admins/{uid} {
       allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
-      allow write: if isSuperAdmin(); 
-    }
-    
-    match /admins/{uid} {
-      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      // Only superadmins can add/modify other admins.
       allow write: if isSuperAdmin(); 
     }
 
@@ -82,6 +72,7 @@ service cloud.firestore {
     match /users/{userId} {
       allow read, write: if isOwner(userId) || isAdmin();
       
+      // Explicit sub-collection rules for standard document paths
       match /estimate_requests/{requestId} {
         allow read, write: if isOwner(userId) || isAdmin();
       }
