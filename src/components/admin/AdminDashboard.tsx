@@ -235,7 +235,7 @@ const AdminDashboard = () => {
                     
                     <div className="bg-black/20 p-6 rounded-2xl space-y-4 border border-white/5">
                       <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-destructive">
-                        <Fingerprint className="w-4 h-4" /> Current Session ID
+                        <Fingerprint className="w-4 h-4" /> Current Session ID (UID)
                       </div>
                       <code className="block bg-black/40 p-3 rounded-lg text-xs font-mono break-all text-white/80 border border-white/5">
                         {user?.uid}
@@ -243,11 +243,11 @@ const AdminDashboard = () => {
                       <div className="flex flex-col gap-2 text-sm text-white/60">
                          <div className="flex items-center gap-2">
                            <div className="h-1.5 w-1.5 rounded-full bg-accent" />
-                           <span>Verify collection is named <strong>Admins</strong> (Case Sensitive).</span>
+                           <span>Confirm collection is named exactly <strong>Admins</strong> (Case Sensitive).</span>
                          </div>
                          <div className="flex items-center gap-2">
                            <div className="h-1.5 w-1.5 rounded-full bg-accent" />
-                           <span>Ensure <strong>Document ID</strong> matches the ID above exactly.</span>
+                           <span>Ensure the <strong>Document ID</strong> is exactly the UID string above.</span>
                          </div>
                       </div>
                     </div>
@@ -314,12 +314,14 @@ const AdminDashboard = () => {
               {activeTab === 'messages' && <MessageManagement />}
               {activeTab === 'estimates' && (
                 requestsError ? (
-                  <Card className="border-destructive/20 bg-destructive/5">
-                    <CardContent className="pt-6 flex items-center gap-4">
-                      <AlertTriangle className="h-8 w-8 text-destructive" />
+                  <Card className="border-destructive/20 bg-destructive/5 rounded-3xl p-8">
+                    <CardContent className="pt-6 flex flex-col items-center gap-6 text-center">
+                      <div className="bg-destructive/10 p-4 rounded-2xl">
+                        <AlertTriangle className="h-10 w-10 text-destructive" />
+                      </div>
                       <div>
-                        <p className="font-bold text-destructive">Data Access Denied</p>
-                        <p className="text-sm text-muted-foreground">The security engine denied access to estimate requests. Verify your Admin role status.</p>
+                        <p className="font-headline text-2xl font-bold text-primary mb-2">Data Synchronization Interrupted</p>
+                        <p className="text-muted-foreground max-w-lg">The security layer has denied access to estimate requests. This is likely due to the collection group security rules waiting for your Admin record to be correctly formatted in Firestore.</p>
                       </div>
                     </CardContent>
                   </Card>

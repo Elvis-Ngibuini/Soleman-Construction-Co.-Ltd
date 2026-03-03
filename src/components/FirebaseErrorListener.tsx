@@ -7,8 +7,7 @@ import { usePathname } from 'next/navigation';
 
 /**
  * An invisible component that listens for globally emitted 'permission-error' events.
- * It throws any received error to be caught by Next.js's global-error.tsx,
- * but only on non-dashboard pages to allow for graceful handling in the admin area.
+ * It surfaces errors through state to the dashboard UI, or throws them on public pages.
  */
 export function FirebaseErrorListener() {
   const [error, setError] = useState<FirestorePermissionError | null>(null);
@@ -16,12 +15,12 @@ export function FirebaseErrorListener() {
 
   useEffect(() => {
     const handleError = (error: FirestorePermissionError) => {
-      // In development, we always log the error for visibility
+      // In development, we use warn instead of error to avoid triggering the Next.js dev overlay.
+      // This allows the dashboard to handle and display the error contextually.
       if (process.env.NODE_ENV === 'development') {
-        console.error("[FirebaseErrorListener] Intercepted permission error:", error.message);
+        console.warn("[FirebaseErrorListener] Intercepted permission error:", error.message);
       }
       
-      // Set error in state to potentially trigger a throw
       setError(error);
     };
 
@@ -32,8 +31,8 @@ export function FirebaseErrorListener() {
     };
   }, []);
 
-  // On non-dashboard routes, we throw to surface security rule issues for fixes.
-  // In the dashboard, we let the UI handle the error state gracefully.
+  // On public routes, we throw to surface security rule issues for fixes via global-error.
+  // In the dashboard, we let the UI handle the error state gracefully with its alerts.
   if (error && !pathname?.startsWith('/dashboard')) {
     throw error;
   }

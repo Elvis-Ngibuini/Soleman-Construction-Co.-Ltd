@@ -2,13 +2,14 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Helper: Check if user is signed in
+    // --- Helpers ---
+    
     function isSignedIn() {
       return request.auth != null;
     }
 
-    // Helper: Check if user is an admin
-    // This helper checks both 'Admins' and 'admins' to handle setup discrepancies.
+    // Helper: Check if user is an admin by looking at the 'Admins' collection.
+    // We check both casing variations to prevent setup mismatches.
     function isAdmin() {
       return isSignedIn() && (
         exists(/databases/$(database)/documents/Admins/$(request.auth.uid)) ||
@@ -24,12 +25,19 @@ service cloud.firestore {
       );
     }
 
-    // Helper: Check if user owns the document
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    // Admin Access Management
+    // --- Collection Group Rules (Must be at the top level) ---
+
+    // Allows Admin Dashboard to query all estimate requests across all users
+    match /{path=**}/estimate_requests/{requestId} {
+      allow read, list: if isAdmin();
+    }
+
+    // --- Standard Path Rules ---
+
     match /Admins/{uid} {
       allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
       allow write: if isSuperAdmin(); 
@@ -40,7 +48,6 @@ service cloud.firestore {
       allow write: if isSuperAdmin(); 
     }
 
-    // Public Content: Read for everyone, Admin write
     match /services/{serviceId} {
       allow read: if true;
       allow write: if isAdmin();
@@ -61,32 +68,23 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Inquiries: Anyone can create, only Admin can manage
     match /contact_messages/{messageId} {
       allow create: if true;
       allow read, delete: if isAdmin();
     }
 
-    // Reviews: Anyone can read, signed-in users can create
     match /reviews/{reviewId} {
       allow read: if true;
       allow create: if isSignedIn();
       allow delete: if isAdmin();
     }
 
-    // User-Specific Data
     match /users/{userId} {
       allow read, write: if isOwner(userId) || isAdmin();
       
       match /estimate_requests/{requestId} {
         allow read, write: if isOwner(userId) || isAdmin();
       }
-    }
-
-    // Collection Group for Admin Dashboard Overview
-    // Specifically matching the collection name for group queries
-    match /{path=**}/estimate_requests/{requestId} {
-      allow read, list: if isAdmin();
     }
   }
 }
