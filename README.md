@@ -10,22 +10,23 @@ To access the dashboard, you MUST manually authorize your account in the Firebas
 1.  **Create User**:
     *   Go to [Firebase Console](https://console.firebase.google.com/) -> **Authentication** -> **Users**.
     *   Click **Add User** and enter an email/password.
-    *   **Copy the UID** of the newly created user.
+    *   **Copy the UID** of the newly created user (e.g., `X1pGoLz2cBdcjLm4m4n8CE3kHn12`).
 
 2.  **Authorize in Firestore**:
     *   Go to **Firestore Database**.
-    *   Click **Start collection** (or select it) named `admins`.
-    *   Click **Add document**.
-    *   **CRITICAL**: Paste the **UID** as the **Document ID**. (Do not use "Auto-ID").
+    *   Click **Start collection** named `admins`.
+    *   **CRITICAL STEP**: When the "Add document" window appears:
+        *   **DO NOT click "Auto-ID"**.
+        *   **PASTE the UID** (from Step 1) directly into the **Document ID** field.
     *   Add the following fields:
         *   `uid` (string): [Paste the UID here again]
         *   `email` (string): [The user email]
         *   `role` (string): `superadmin`
-        *   `createdAt` (timestamp): [Select "Server timestamp" or pick a date]
+        *   `createdAt` (timestamp): [Select "Server timestamp"]
 
 3.  **Login**:
     *   Return to the app and login at `/login`. 
-    *   *If you still see Access Denied*, copy the UID shown on the login page and ensure it matches the **Document ID** of your record in the `admins` collection exactly.
+    *   *If you still see Access Denied*, double-check that the **Document ID** (the name of the document) matches your UID exactly, with no spaces.
 
 ## Tech Stack
 
@@ -34,10 +35,3 @@ To access the dashboard, you MUST manually authorize your account in the Firebas
 - **Backend**: Firebase (Firestore, Auth, Storage)
 - **AI**: Genkit (Gemini 2.5 Flash)
 - **Icons**: Lucide React
-
-## Project Structure
-
-- `src/app`: Routes and layouts.
-- `src/components`: UI components (Home, Admin, Layout).
-- `src/firebase`: Firebase configuration and hooks.
-- `docs/backend.json`: Data models and database structure.

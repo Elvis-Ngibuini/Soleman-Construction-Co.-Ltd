@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Building2, Lock, Mail, AlertCircle, Loader2, HelpCircle, Clipboard } from 'lucide-react';
+import { Building2, Lock, Mail, AlertCircle, Loader2, HelpCircle, Clipboard, CheckCircle2 } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
@@ -18,6 +18,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [copied, setCopied] = useState(false);
   const { signIn } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
@@ -26,6 +27,7 @@ export default function LoginPage() {
     e.preventDefault();
     setError(null);
     setIsSubmitting(true);
+    setCopied(false);
 
     try {
       await signIn(email, password);
@@ -45,10 +47,12 @@ export default function LoginPage() {
 
   const copyUidToClipboard = (uid: string) => {
     navigator.clipboard.writeText(uid);
+    setCopied(true);
     toast({
       title: "UID Copied",
-      description: "You can now paste this into the Firestore Document ID field.",
+      description: "Paste this into the Firestore Document ID field.",
     });
+    setTimeout(() => setCopied(false), 3000);
   };
 
   // Extract UID from error message if present for debugging
@@ -78,27 +82,31 @@ export default function LoginPage() {
                 <Alert variant="destructive" className="bg-destructive/10 border-destructive/20 text-destructive-foreground">
                   <AlertCircle className="h-4 w-4" />
                   <AlertTitle>Access Denied</AlertTitle>
-                  <AlertDescription>{error}</AlertDescription>
+                  <AlertDescription className="text-xs">{error}</AlertDescription>
                 </Alert>
                 
                 {extractedUid && (
-                  <div className="bg-blue-900/20 border border-blue-500/30 p-4 rounded-lg space-y-3">
-                    <div className="flex gap-3 text-sm text-blue-200">
+                  <div className="bg-blue-900/20 border border-blue-500/30 p-5 rounded-lg space-y-4">
+                    <div className="flex gap-3 text-sm text-blue-100">
                       <HelpCircle className="h-5 w-5 shrink-0 text-blue-400" />
-                      <p>
-                        <strong>Bootstrap Required:</strong> This account exists but is not an admin. Copy the UID below and create a document with this ID in the <code className="text-blue-300">admins</code> Firestore collection.
-                      </p>
+                      <div>
+                        <p className="font-bold mb-1">Authorization Needed</p>
+                        <p className="text-xs text-blue-200/80 leading-relaxed">
+                          Your account exists but isn't authorized. In Firestore, create a document in the <strong>admins</strong> collection using the ID below.
+                        </p>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-2 bg-black/40 p-2 rounded border border-white/5">
-                      <code className="text-[10px] text-blue-300 flex-1 truncate">{extractedUid}</code>
+                    <div className="flex items-center gap-2 bg-black/60 p-3 rounded border border-white/10 group">
+                      <code className="text-[10px] text-accent flex-1 truncate font-mono">{extractedUid}</code>
                       <Button 
                         type="button" 
                         variant="ghost" 
-                        size="icon" 
-                        className="h-6 w-6 hover:bg-blue-500/20"
+                        size="sm" 
+                        className="h-8 gap-2 bg-white/5 hover:bg-white/10 text-xs"
                         onClick={() => copyUidToClipboard(extractedUid)}
                       >
-                        <Clipboard className="h-3 w-3 text-blue-400" />
+                        {copied ? <CheckCircle2 className="h-3 w-3 text-green-400" /> : <Clipboard className="h-3 w-3" />}
+                        {copied ? "Copied" : "Copy"}
                       </Button>
                     </div>
                   </div>
@@ -108,7 +116,7 @@ export default function LoginPage() {
             
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-sm font-bold text-gray-300 uppercase tracking-widest">Email Address</Label>
+                <Label htmlFor="email" className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em]">Email Address</Label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-500" />
                   <Input 
@@ -125,7 +133,7 @@ export default function LoginPage() {
               </div>
               
               <div className="space-y-2">
-                <Label htmlFor="password" className="text-sm font-bold text-gray-300 uppercase tracking-widest">Password</Label>
+                <Label htmlFor="password" className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em]">Password</Label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-500" />
                   <Input 
@@ -157,8 +165,8 @@ export default function LoginPage() {
               ) : "Enter Dashboard"}
             </Button>
             
-            <Link href="/" className="text-sm text-gray-500 hover:text-accent transition-colors text-center w-full">
-              Back to main site
+            <Link href="/" className="text-sm text-gray-500 hover:text-accent transition-colors text-center w-full font-medium">
+              Return to Website
             </Link>
           </CardFooter>
         </form>
