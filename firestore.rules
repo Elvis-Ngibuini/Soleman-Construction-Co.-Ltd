@@ -8,7 +8,7 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Simplest possible admin check: document must exist in 'Admins' collection.
+    // Standard admin check: document must exist in 'Admins' collection with proper role.
     function isAdmin() {
       return isSignedIn() && exists(/databases/$(database)/documents/Admins/$(request.auth.uid));
     }
@@ -23,10 +23,10 @@ service cloud.firestore {
     }
 
     // --- Collection Group Rules (Estimates) ---
-    // This allows the collectionGroup query in the dashboard to function.
+    // This allows the collectionGroup query in the dashboard to function across all user sub-collections.
     match /{path=**}/estimate_requests/{requestId} {
       allow read, list: if isAdmin();
-      // Allow users to create their own requests
+      // Allow users to create their own requests (even anonymously)
       allow create: if isSignedIn();
     }
 

@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, ReactNode, useMemo, useState, useEffect } from 'react';
 import { FirebaseApp } from 'firebase/app';
-import { Firestore, doc, getDoc } from 'firebase/firestore';
+import { Firestore, doc, getDoc, onSnapshot } from 'firebase/firestore';
 import { Auth, User, onAuthStateChanged, signInWithEmailAndPassword, signOut as firebaseSignOut } from 'firebase/auth';
 import { FirebaseStorage } from 'firebase/storage';
 import { FirebaseErrorListener } from '@/components/FirebaseErrorListener';
@@ -29,6 +29,10 @@ export interface FirebaseContextState {
 
 export const FirebaseContext = createContext<FirebaseContextState | undefined>(undefined);
 
+/**
+ * Global Firebase Provider.
+ * Handles authentication state and administrative clearance checks.
+ */
 export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
   children,
   firebaseApp,
@@ -42,48 +46,39 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
   const [userError, setUserError] = useState<Error | null>(null);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-      console.log("[FirebaseProvider] Auth state changed:", firebaseUser?.email || "No user");
+    // Listen for Auth state changes
+    const unsubscribeAuth = onAuthStateChanged(auth, async (firebaseUser) => {
       setUser(firebaseUser);
       
       if (firebaseUser) {
         setIsUserLoading(true);
-        try {
-          // Check both Admins (Capitalized) and admins (lowercase) for maximum robustness
-          const adminPath = `Admins/${firebaseUser.uid}`;
-          console.log(`[FirebaseProvider] Fetching admin doc at: ${adminPath}`);
-          
-          let adminDoc = await getDoc(doc(firestore, 'Admins', firebaseUser.uid));
-          
-          if (!adminDoc.exists()) {
-            console.log(`[FirebaseProvider] Capitalized "Admins" not found, checking "admins" lowercase...`);
-            adminDoc = await getDoc(doc(firestore, 'admins', firebaseUser.uid));
-          }
-          
-          if (adminDoc.exists()) {
-            const data = adminDoc.data();
-            console.log(`[FirebaseProvider] Admin document found! Role: ${data.role}`);
-            setAdmin({ ...data, uid: firebaseUser.uid } as AdminUser);
+        // Set up a real-time listener for the Admin document to handle role changes instantly
+        const adminRef = doc(firestore, 'Admins', firebaseUser.uid);
+        const unsubscribeAdmin = onSnapshot(adminRef, (docSnap) => {
+          if (docSnap.exists()) {
+            setAdmin({ ...docSnap.data(), uid: firebaseUser.uid } as AdminUser);
           } else {
-            console.warn(`[FirebaseProvider] ACCESS DENIED: No admin document found for UID ${firebaseUser.uid}.`);
             setAdmin(null);
           }
-        } catch (err) {
-          console.error("[FirebaseProvider] Error fetching admin status:", err);
+          setIsUserLoading(false);
+        }, (err) => {
+          console.error("[FirebaseProvider] Error watching admin status:", err);
           setAdmin(null);
-        }
+          setIsUserLoading(false);
+        });
+
+        return () => unsubscribeAdmin();
       } else {
         setAdmin(null);
+        setIsUserLoading(false);
       }
-      
-      setIsUserLoading(false);
     }, (error) => {
       console.error("[FirebaseProvider] Auth error:", error);
       setUserError(error);
       setIsUserLoading(false);
     });
 
-    return () => unsubscribe();
+    return () => unsubscribeAuth();
   }, [auth, firestore]);
 
   const contextValue = useMemo(() => ({
@@ -127,21 +122,14 @@ export const useAuth = () => {
   
   const signIn = async (email: string, password: string) => {
     if (!auth) throw new Error("Auth not initialized");
-    console.log("[useAuth] Attempting sign-in for:", email);
     const result = await signInWithEmailAndPassword(auth, email, password);
-    const uid = result.user.uid;
     
+    // Immediate validation for dashboard access
     if (firestore) {
-      // Immediate validation after sign-in
-      let adminDoc = await getDoc(doc(firestore, 'Admins', uid));
+      const adminDoc = await getDoc(doc(firestore, 'Admins', result.user.uid));
       if (!adminDoc.exists()) {
-        adminDoc = await getDoc(doc(firestore, 'admins', uid));
-      }
-      
-      if (!adminDoc.exists()) {
-        console.warn(`[useAuth] Access denied for ${uid}. No record in Admins collection.`);
         await firebaseSignOut(auth);
-        throw new Error(`Access denied. Your account is not registered in the staff registry.`);
+        throw new Error(`Access Denied: UID ${result.user.uid} is not present in the Admins registry.`);
       }
     }
   };

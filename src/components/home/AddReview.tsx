@@ -25,7 +25,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { MessageSquarePlus } from 'lucide-react';
+import { MessageSquarePlus, Sparkles } from 'lucide-react';
 import StarRating from '../ui/star-rating';
 import { useFirebase, useUser, addDocumentNonBlocking, initiateAnonymousSignIn } from '@/firebase';
 import { collection, serverTimestamp } from 'firebase/firestore';
@@ -36,6 +36,10 @@ const formSchema = z.object({
   rating: z.number().min(1, { message: 'Please provide a rating.' }).max(5),
 });
 
+/**
+ * Public component to add a client review.
+ * Uses non-blocking Firebase mutations and handles anonymous sign-in for security.
+ */
 const AddReview = () => {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
@@ -53,13 +57,16 @@ const AddReview = () => {
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     if (!auth || !firestore) {
-        toast({ variant: 'destructive', title: 'Error', description: 'Firebase is not properly configured.' });
+        toast({ variant: 'destructive', title: 'Connection Error', description: 'Firebase is not properly configured.' });
         return;
     }
 
     if (!user) {
         initiateAnonymousSignIn(auth);
-        toast({ title: 'Please Sign In', description: 'To leave a review, we need to sign you in. Please submit your review again in a moment.' });
+        toast({ 
+          title: 'Authorization Required', 
+          description: 'To maintain project integrity, we are signing you in. Please submit again in a moment.' 
+        });
         return;
     }
 
@@ -71,8 +78,8 @@ const AddReview = () => {
     });
 
     toast({
-      title: 'Review Submitted!',
-      description: 'Thank you for your feedback.',
+      title: 'Testimonial Logged',
+      description: 'Thank you for sharing your experience with Soleman Construction.',
     });
     setOpen(false);
     form.reset();
@@ -81,16 +88,19 @@ const AddReview = () => {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="lg" className="bg-accent hover:bg-accent/90 text-white font-headline shadow-lg transition-all hover:scale-105">
+        <Button size="lg" className="bg-accent hover:bg-accent/90 text-white font-headline h-14 px-8 rounded-none shadow-xl transition-all hover:scale-105">
           <MessageSquarePlus className="mr-2 h-5 w-5" />
           Share Your Experience
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[500px]">
-        <DialogHeader>
-          <DialogTitle className="font-headline text-3xl font-bold text-primary">Add a Testimonial</DialogTitle>
-          <DialogDescription className="text-lg">
-            Your feedback is invaluable to us and helps future clients understand the Soleman standard.
+      <DialogContent className="sm:max-w-[500px] rounded-none border-none shadow-3xl">
+        <DialogHeader className="space-y-4">
+          <div className="bg-accent/10 p-4 rounded-full w-fit">
+             <Sparkles className="w-6 h-6 text-accent" />
+          </div>
+          <DialogTitle className="font-headline text-3xl font-bold text-primary tracking-tighter">Project Feedback</DialogTitle>
+          <DialogDescription className="text-lg font-body leading-relaxed">
+            Your narrative helps future clients appreciate the precision of our architectural process.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -100,9 +110,9 @@ const AddReview = () => {
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-primary font-bold">Your Full Name</FormLabel>
+                  <FormLabel className="text-xs font-black uppercase tracking-widest text-primary/60">Your Full Name</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g. John Doe" className="border-primary/10 focus:border-accent" {...field} />
+                    <Input placeholder="e.g. John Doe" className="h-12 rounded-none border-primary/10 focus:ring-accent" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -113,11 +123,11 @@ const AddReview = () => {
               name="reviewText"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-primary font-bold">Your Experience</FormLabel>
+                  <FormLabel className="text-xs font-black uppercase tracking-widest text-primary/60">Experience Narrative</FormLabel>
                   <FormControl>
                     <Textarea 
-                      placeholder="Tell us about the project we completed for you..." 
-                      className="min-h-[120px] border-primary/10 focus:border-accent"
+                      placeholder="Describe the architectural journey..." 
+                      className="min-h-[140px] rounded-none border-primary/10 focus:ring-accent"
                       {...field} 
                     />
                   </FormControl>
@@ -130,9 +140,9 @@ const AddReview = () => {
               name="rating"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-primary font-bold">Overall Rating</FormLabel>
+                  <FormLabel className="text-xs font-black uppercase tracking-widest text-primary/60">Quality Rating</FormLabel>
                   <FormControl>
-                    <div className="bg-primary/5 p-4 rounded-lg flex justify-center">
+                    <div className="bg-primary/5 p-6 flex justify-center border border-primary/5">
                       <StarRating rating={field.value} onRatingChange={field.onChange} size={32} />
                     </div>
                   </FormControl>
@@ -140,8 +150,8 @@ const AddReview = () => {
                 </FormItem>
               )}
             />
-            <DialogFooter className="pt-4">
-              <Button type="submit" className="w-full h-12 text-lg font-headline bg-primary hover:bg-primary/90">
+            <DialogFooter className="pt-6">
+              <Button type="submit" className="w-full h-16 text-xl font-headline bg-primary hover:bg-primary/90 shadow-2xl">
                 Submit Testimonial
               </Button>
             </DialogFooter>
