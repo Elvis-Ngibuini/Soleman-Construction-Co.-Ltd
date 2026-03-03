@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useCollection, useFirebase, useMemoFirebase, deleteDocumentNonBlocking } from '@/firebase';
+import { useCollection, useFirebase, useMemoFirebase, deleteDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
 import { collection, query, orderBy, doc } from 'firebase/firestore';
 import { AdminUser } from '@/types/auth';
 import {
@@ -28,8 +28,16 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
-import { Trash2, ShieldCheck, UserCog } from 'lucide-react';
+import { Trash2, ShieldCheck, UserCog, MoreVertical, ShieldAlert, Shield } from 'lucide-react';
 
 const AdminManagement = () => {
   const { firestore, admin, isUserLoading } = useFirebase();
@@ -46,14 +54,7 @@ const AdminManagement = () => {
   const isSuperAdmin = admin?.role === 'superadmin';
 
   const handleDeleteAdmin = (targetAdmin: AdminUser) => {
-    if (!isSuperAdmin) {
-      toast({
-        variant: 'destructive',
-        title: 'Permission Denied',
-        description: 'Only superadmins can manage staff accounts.',
-      });
-      return;
-    }
+    if (!isSuperAdmin) return;
     if (targetAdmin.uid === admin?.uid) {
       toast({
         variant: 'destructive',
@@ -73,6 +74,26 @@ const AdminManagement = () => {
 
     toast({ title: 'Staff Removed', description: `${adminToDelete.email} has been revoked of admin access.` });
     setAdminToDelete(null);
+  };
+
+  const handleChangeRole = (targetAdmin: AdminUser, newRole: 'admin' | 'superadmin') => {
+    if (!isSuperAdmin || !firestore) return;
+    if (targetAdmin.uid === admin?.uid) {
+      toast({
+        variant: 'destructive',
+        title: 'Action Prohibited',
+        description: 'You cannot change your own role to prevent accidental lockout.',
+      });
+      return;
+    }
+
+    const adminRef = doc(firestore, 'admins', targetAdmin.uid);
+    updateDocumentNonBlocking(adminRef, { role: newRole });
+
+    toast({ 
+      title: 'Role Updated', 
+      description: `${targetAdmin.email} is now a ${newRole === 'superadmin' ? 'Super Admin' : 'Staff Admin'}.` 
+    });
   };
 
   if (isLoading || isUserLoading) {
@@ -110,7 +131,7 @@ const AdminManagement = () => {
               <CardDescription>
                 View and manage users with dashboard access. 
                 <span className="block mt-1 text-xs font-bold text-accent uppercase tracking-tighter">
-                  Staff must first be added to Firebase Authentication manually for security.
+                  Super Admins can promote/demote or revoke access for other staff.
                 </span>
               </CardDescription>
             </div>
@@ -150,15 +171,39 @@ const AdminManagement = () => {
                       {item.createdAt ? format(item.createdAt.toDate(), 'PPP') : 'N/A'}
                     </TableCell>
                     <TableCell className="text-right">
-                      {isSuperAdmin && item.uid !== admin?.uid && (
-                        <Button 
-                          variant="ghost" 
-                          size="icon" 
-                          onClick={() => handleDeleteAdmin(item)}
-                          className="hover:bg-destructive/10 group"
-                        >
-                          <Trash2 className="h-4 w-4 text-muted-foreground group-hover:text-destructive transition-colors" />
-                        </Button>
+                      {isSuperAdmin && item.uid !== admin?.uid ? (
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon">
+                              <MoreVertical className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="w-48">
+                            <DropdownMenuLabel>Manage Staff</DropdownMenuLabel>
+                            <DropdownMenuSeparator />
+                            {item.role === 'admin' ? (
+                              <DropdownMenuItem onClick={() => handleChangeRole(item, 'superadmin')}>
+                                <ShieldAlert className="mr-2 h-4 w-4 text-accent" />
+                                <span>Promote to Super</span>
+                              </DropdownMenuItem>
+                            ) : (
+                              <DropdownMenuItem onClick={() => handleChangeRole(item, 'admin')}>
+                                <Shield className="mr-2 h-4 w-4" />
+                                <span>Demote to Staff</span>
+                              </DropdownMenuItem>
+                            )}
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem 
+                              onClick={() => handleDeleteAdmin(item)}
+                              className="text-destructive focus:text-destructive focus:bg-destructive/10"
+                            >
+                              <Trash2 className="mr-2 h-4 w-4" />
+                              <span>Revoke Access</span>
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      ) : (
+                        <span className="text-xs text-muted-foreground italic px-2">Protected</span>
                       )}
                     </TableCell>
                   </TableRow>
