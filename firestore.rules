@@ -24,8 +24,9 @@ service cloud.firestore {
 
     // Admin Access Management
     match /admins/{uid} {
-      allow read: if isAdmin(); // Admins can see the list of other admins
-      allow write: if isSuperAdmin(); // Only superadmins can manage other admins via the app
+      // Allow users to read their own admin record to verify status, or allow admins to list all
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow write: if isSuperAdmin(); 
     }
 
     // Public Content: Read for everyone, Admin write

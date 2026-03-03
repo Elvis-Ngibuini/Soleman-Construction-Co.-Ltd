@@ -58,37 +58,37 @@ const AdminDashboard = () => {
   const [activeTab, setActiveTab] = useState('dashboard');
   const { firestore, auth, user, admin, isUserLoading } = useFirebase();
 
-  // Data fetching for summary cards
+  // Data fetching for summary cards - only fire if user is an admin to avoid permission errors
   const { data: services } = useCollection(
     useMemoFirebase(
-      () => (firestore ? collection(firestore, 'services') : null),
-      [firestore]
+      () => (firestore && admin ? collection(firestore, 'services') : null),
+      [firestore, admin]
     )
   );
   const { data: projects } = useCollection(
     useMemoFirebase(
-      () => (firestore ? collection(firestore, 'projects') : null),
-      [firestore]
+      () => (firestore && admin ? collection(firestore, 'projects') : null),
+      [firestore, admin]
     )
   );
   const { data: reviews } = useCollection(
     useMemoFirebase(
-      () => (firestore ? collection(firestore, 'reviews') : null),
-      [firestore]
+      () => (firestore && admin ? collection(firestore, 'reviews') : null),
+      [firestore, admin]
     )
   );
   const { data: messages } = useCollection(
     useMemoFirebase(
-      () => (firestore ? collection(firestore, 'contact_messages') : null),
-      [firestore]
+      () => (firestore && admin ? collection(firestore, 'contact_messages') : null),
+      [firestore, admin]
     )
   );
 
-  // Authenticated collections: ONLY fetch if user is present to avoid permission errors
+  // Authenticated collections: ONLY fetch if admin is present to avoid permission errors
   const { data: requests } = useCollection(
     useMemoFirebase(
-      () => (firestore && user ? collectionGroup(firestore, 'estimate_requests') : null),
-      [firestore, user]
+      () => (firestore && admin ? collectionGroup(firestore, 'estimate_requests') : null),
+      [firestore, admin]
     )
   );
   
@@ -127,18 +127,18 @@ const AdminDashboard = () => {
     );
   }
 
-  if (!user) {
+  if (!user || !admin) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center p-8 text-center min-h-screen">
-        <div className="bg-primary/5 p-12 rounded-2xl max-w-md w-full border border-primary/10 shadow-2xl">
+      <div className="flex flex-1 flex-col items-center justify-center p-8 text-center min-h-screen bg-[#0a0c10]">
+        <div className="bg-[#161b22] p-12 rounded-2xl max-w-md w-full border border-white/5 shadow-2xl">
           <Lock className="w-16 h-16 text-accent mx-auto mb-6" />
-          <h2 className="text-3xl font-bold font-headline text-primary mb-4">Admin Access Only</h2>
-          <p className="text-muted-foreground mb-8 text-lg">Please sign in to access the management dashboard and view secure business data.</p>
+          <h2 className="text-3xl font-bold font-headline text-white mb-4">Admin Access Only</h2>
+          <p className="text-gray-400 mb-8 text-lg">Please sign in with authorized credentials to access management tools.</p>
           <div className="flex flex-col gap-4">
-            <Button className="w-full h-12 text-lg font-headline" onClick={handleSignIn}>
-              <LogIn className="mr-2 h-5 w-5" /> Sign In as Admin
+            <Button className="w-full h-12 text-lg font-headline bg-accent hover:bg-accent/90" asChild>
+              <Link href="/login"><LogIn className="mr-2 h-5 w-5" /> Sign In</Link>
             </Button>
-            <Button variant="outline" className="w-full h-12" asChild>
+            <Button variant="outline" className="w-full h-12 border-white/10 text-white hover:bg-white/5" asChild>
               <Link href="/">Back to Home</Link>
             </Button>
           </div>
