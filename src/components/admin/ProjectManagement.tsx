@@ -46,12 +46,13 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { PlusCircle, Trash2, Edit, Upload } from 'lucide-react';
+import { PlusCircle, Trash2, Edit, Upload, Sparkles, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Skeleton } from '../ui/skeleton';
 import Image from 'next/image';
 import { Progress } from '../ui/progress';
+import { enhanceProjectDescription } from '@/ai/flows/enhance-project-description';
 
 const formSchema = z.object({
   title: z.string().min(3, { message: 'Project title must be at least 3 characters.' }),
@@ -70,6 +71,7 @@ const ProjectManagement = () => {
   const [editingProject, setEditingProject] = useState<Project | null>(null);
 
   const [isUploading, setIsUploading] = useState(false);
+  const [isEnhancing, setIsEnhancing] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -127,6 +129,37 @@ const ProjectManagement = () => {
     }
   };
 
+  const handleAiEnhance = async () => {
+    const title = form.getValues('title');
+    const currentDesc = form.getValues('description');
+
+    if (!title || title.length < 3) {
+      toast({
+        variant: 'destructive',
+        title: 'Title Required',
+        description: 'Please enter a project title first so the AI has context.',
+      });
+      return;
+    }
+
+    setIsEnhancing(true);
+    try {
+      const result = await enhanceProjectDescription({ title, notes: currentDesc });
+      form.setValue('description', result.description, { shouldDirty: true });
+      toast({
+        title: 'Description Enhanced',
+        description: 'Gemini has refined your project description for a more premium feel.',
+      });
+    } catch (err: any) {
+      toast({
+        variant: 'destructive',
+        title: 'AI Enhancement Failed',
+        description: err.message || 'The AI service is temporarily unavailable.',
+      });
+    } finally {
+      setIsEnhancing(false);
+    }
+  };
 
   const handleDelete = (projectId: string) => {
     if (!firestore || !auth || !user) {
@@ -290,7 +323,7 @@ const ProjectManagement = () => {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Project Title</FormLabel>
-                      <FormControl><Input placeholder="e.g., Luxury Villa, Karen" {...field} disabled={isUploading} /></FormControl>
+                      <FormControl><Input placeholder="e.g., Luxury Villa, Karen" {...field} disabled={isUploading || isEnhancing} /></FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -301,7 +334,7 @@ const ProjectManagement = () => {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Location</FormLabel>
-                      <FormControl><Input placeholder="e.g., Karen, Nairobi" {...field} disabled={isUploading} /></FormControl>
+                      <FormControl><Input placeholder="e.g., Karen, Nairobi" {...field} disabled={isUploading || isEnhancing} /></FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -312,7 +345,7 @@ const ProjectManagement = () => {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Status</FormLabel>
-                      <FormControl><Input placeholder="e.g., Handed Over" {...field} disabled={isUploading} /></FormControl>
+                      <FormControl><Input placeholder="e.g., Handed Over" {...field} disabled={isUploading || isEnhancing} /></FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -323,7 +356,7 @@ const ProjectManagement = () => {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Timeline</FormLabel>
-                      <FormControl><Input placeholder="e.g., 18 Months" {...field} disabled={isUploading} /></FormControl>
+                      <FormControl><Input placeholder="e.g., 18 Months" {...field} disabled={isUploading || isEnhancing} /></FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -335,8 +368,25 @@ const ProjectManagement = () => {
                 name="description"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Full Description</FormLabel>
-                    <FormControl><Textarea placeholder="Describe the project's features, scale, and architectural significance..." className="min-h-[120px]" {...field} disabled={isUploading} /></FormControl>
+                    <div className="flex items-center justify-between">
+                      <FormLabel>Full Description</FormLabel>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="h-8 gap-2 text-accent border-accent/20 hover:bg-accent/5"
+                        onClick={handleAiEnhance}
+                        disabled={isEnhancing || isUploading}
+                      >
+                        {isEnhancing ? (
+                          <Loader2 className="h-3 w-3 animate-spin" />
+                        ) : (
+                          <Sparkles className="h-3 w-3" />
+                        )}
+                        AI Enhance
+                      </Button>
+                    </div>
+                    <FormControl><Textarea placeholder="Describe the project's features, scale, and architectural significance..." className="min-h-[120px]" {...field} disabled={isUploading || isEnhancing} /></FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -346,7 +396,7 @@ const ProjectManagement = () => {
                 <FormItem>
                   <FormLabel>Project Image</FormLabel>
                   <FormControl>
-                    <Input type="file" accept="image/*" className="hidden" id="project-image-upload" onChange={handleFileChange} disabled={isUploading} />
+                    <Input type="file" accept="image/*" className="hidden" id="project-image-upload" onChange={handleFileChange} disabled={isUploading || isEnhancing} />
                   </FormControl>
                   <label htmlFor="project-image-upload" className="cursor-pointer block">
                       {imagePreview ? (
@@ -369,7 +419,7 @@ const ProjectManagement = () => {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Image AI Keywords (optional)</FormLabel>
-                      <FormControl><Input placeholder="e.g., luxury villa modern" {...field} disabled={isUploading} /></FormControl>
+                      <FormControl><Input placeholder="e.g., luxury villa modern" {...field} disabled={isUploading || isEnhancing} /></FormControl>
                       <FormDescription>Help search for similar stock images if needed.</FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -377,10 +427,17 @@ const ProjectManagement = () => {
                 />
               </div>
 
-              {isUploading && <Progress value={uploadProgress} className="w-full mt-2" />}
+              {(isUploading || isEnhancing) && (
+                <div className="space-y-2">
+                  <Progress value={isUploading ? uploadProgress : 100} className="w-full" />
+                  <p className="text-[10px] text-center text-muted-foreground animate-pulse">
+                    {isUploading ? 'Synchronizing media to cloud...' : 'Gemini AI is refining architectural copy...'}
+                  </p>
+                </div>
+              )}
 
               <DialogFooter className="pt-4">
-                <Button type="submit" className="w-full" disabled={isUploading}>
+                <Button type="submit" className="w-full h-12" disabled={isUploading || isEnhancing}>
                     {isUploading ? `Uploading... ${Math.round(uploadProgress)}%` : editingProject ? 'Save Changes' : 'Create Project'}
                 </Button>
               </DialogFooter>
