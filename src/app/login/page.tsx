@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Building2, Lock, Mail, AlertCircle, Loader2, HelpCircle, Clipboard, CheckCircle2, ChevronRight } from 'lucide-react';
+import { Building2, Lock, Mail, AlertCircle, Loader2, HelpCircle, Clipboard, CheckCircle2, ChevronRight, Info } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
@@ -33,6 +33,7 @@ export default function LoginPage() {
       await signIn(email, password);
       router.push('/dashboard');
     } catch (err: any) {
+      console.error("Login attempt failed:", err);
       let message = "An unexpected error occurred.";
       if (err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential') {
         message = "Invalid email or password.";
@@ -94,15 +95,15 @@ export default function LoginPage() {
                         <ul className="text-[11px] space-y-2 text-blue-100/80 list-none p-0">
                           <li className="flex gap-2">
                             <ChevronRight className="h-3 w-3 mt-0.5 text-accent shrink-0" />
-                            <span>Collection Name must be <strong>admins</strong> (lowercase).</span>
+                            <span>Collection Name must be <strong>admins</strong> (all lowercase).</span>
                           </li>
                           <li className="flex gap-2">
                             <ChevronRight className="h-3 w-3 mt-0.5 text-accent shrink-0" />
-                            <span><strong>CRITICAL:</strong> The "Document ID" (the name of the document itself) must be the UID below.</span>
+                            <span><strong>CRITICAL:</strong> The "Document ID" (the ID of the doc itself) must be the UID below.</span>
                           </li>
                           <li className="flex gap-2">
                             <ChevronRight className="h-3 w-3 mt-0.5 text-accent shrink-0" />
-                            <span>Do <strong>NOT</strong> click "Auto-ID". If your document ID looks like <code>jH2x...</code>, it is WRONG.</span>
+                            <span>Do <strong>NOT</strong> click "Auto-ID". If your ID is not exactly the UID below, it will fail.</span>
                           </li>
                         </ul>
                       </div>

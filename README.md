@@ -14,19 +14,23 @@ To access the dashboard, you MUST manually authorize your account in the Firebas
 
 2.  **Authorize in Firestore**:
     *   Go to **Firestore Database**.
-    *   Click **Start collection** named `admins`.
+    *   Click **Start collection** named `admins` (MUST BE LOWERCASE).
     *   **CRITICAL STEP**: When the "Add document" window appears:
         *   **DO NOT click "Auto-ID"**.
-        *   **PASTE the UID** (from Step 1) directly into the **Document ID** field.
+        *   **PASTE the UID** (from Step 1) directly into the **Document ID** field (the name of the document).
     *   Add the following fields:
         *   `uid` (string): [Paste the UID here again]
         *   `email` (string): [The user email]
         *   `role` (string): `superadmin`
         *   `createdAt` (timestamp): [Select "Server timestamp"]
 
-3.  **Login**:
+3.  **Verify Case Sensitivity**:
+    *   Ensure the collection name is `admins`, not `Admins` or `ADMINS`.
+    *   Ensure the role is `superadmin` exactly as written.
+
+4.  **Login**:
     *   Return to the app and login at `/login`. 
-    *   *If you still see Access Denied*, double-check that the **Document ID** (the name of the document) matches your UID exactly, with no spaces.
+    *   *Check your browser's developer console (F12) for detailed logs if access is still denied.*
 
 ## Tech Stack
 

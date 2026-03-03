@@ -49,13 +49,16 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
       if (firebaseUser) {
         try {
           // Explicitly log the path we are checking to help the developer in the console
-          console.log(`[FirebaseProvider] Checking admin status at: admins/${firebaseUser.uid}`);
+          const adminPath = `admins/${firebaseUser.uid}`;
+          console.log(`[FirebaseProvider] Verifying admin status at path: "${adminPath}"`);
+          
           const adminDoc = await getDoc(doc(firestore, 'admins', firebaseUser.uid));
+          
           if (adminDoc.exists()) {
             console.log(`[FirebaseProvider] Admin document found! Role: ${adminDoc.data().role}`);
             setAdmin({ ...adminDoc.data(), uid: firebaseUser.uid } as AdminUser);
           } else {
-            console.warn(`[FirebaseProvider] No document found at 'admins/${firebaseUser.uid}'. Access denied.`);
+            console.warn(`[FirebaseProvider] ACCESS DENIED: No document exists at exactly "${adminPath}". Please ensure the Document ID is the UID and the collection is named "admins" (lowercase).`);
             setAdmin(null);
           }
         } catch (err) {
@@ -120,12 +123,14 @@ export const useAuth = () => {
     const uid = result.user.uid;
     
     if (firestore) {
-      console.log(`[useAuth] Validating administrative record for: ${uid}`);
+      const adminPath = `admins/${uid}`;
+      console.log(`[useAuth] Validating administrative record for: ${uid} at path: ${adminPath}`);
+      
       const adminDoc = await getDoc(doc(firestore, 'admins', uid));
       if (!adminDoc.exists()) {
-        console.warn(`[useAuth] Validation failed. Doc 'admins/${uid}' is missing.`);
+        console.warn(`[useAuth] Validation failed. Document "${adminPath}" is missing in Firestore.`);
         await firebaseSignOut(auth);
-        throw new Error(`Access denied. Your account (${uid}) is not registered as an administrator in Firestore.`);
+        throw new Error(`Access denied. Your account (${uid}) is not registered as an administrator in Firestore. Please ensure you didn't use "Auto-ID" in the Firebase Console.`);
       }
     }
   };
