@@ -16,15 +16,13 @@ The application is designed to reflect the precision and luxury of Soleman's arc
 ## 📡 GOING LIVE: STEP-BY-STEP
 
 ### Step 1: Push to GitHub
-Run these commands in your terminal **one by one**. Do NOT copy the ``` symbols. If you see the error `bash: __vsc_prompt_cmd_original: command not found`, it means you pasted the formatting symbols by mistake. 
+If you encounter errors like `remote origin already exists`, use these commands in order:
 
-Copy only the text of the command:
-
-1. `git init`
+1. `git init` (if not already initialized)
 2. `git add .`
-3. `git commit -m "Finalize high-end architectural suite"`
+3. `git commit -m "Finalize high-end architectural suite"` (if it says "nothing to commit", skip to next)
 4. `git branch -M main`
-5. `git remote add origin https://github.com/Elvis-Ngibuini/Soleman-Construction-Co.-Ltd.git`
+5. `git remote set-url origin https://github.com/Elvis-Ngibuini/Soleman-Construction-Co.-Ltd.git`
 6. `git push -u origin main`
 
 ### Step 2: Connect Firebase App Hosting
@@ -43,7 +41,7 @@ To access the `/dashboard`, you must manually authorize your account:
 6. Add these fields: 
    - `email`: (Your email)
    - `role`: "superadmin"
-   - `createdAt`: (Server Timestamp)
+   - `createdAt`: (Use Server Timestamp)
 
 ---
 © 2026 Soleman Construction Co. Ltd. Engineered for Architectural Excellence.
