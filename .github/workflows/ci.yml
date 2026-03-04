@@ -35,7 +35,6 @@ jobs:
       - name: Build application
         run: npm run build
         env:
-          # Production build environment variables (can be placeholders for CI)
           NEXT_PUBLIC_FIREBASE_PROJECT_ID: "placeholder"
           NEXT_PUBLIC_FIREBASE_APP_ID: "placeholder"
           NEXT_PUBLIC_FIREBASE_API_KEY: "placeholder"
