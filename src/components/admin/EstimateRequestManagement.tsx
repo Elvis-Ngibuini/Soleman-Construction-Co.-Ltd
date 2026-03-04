@@ -155,7 +155,6 @@ const EstimateRequestManagement = () => {
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
-      {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Card className="border-none shadow-xl bg-white/80 backdrop-blur-xl rounded-3xl overflow-hidden group hover:scale-[1.01] transition-all">
           <CardHeader className="pb-2">
@@ -296,7 +295,6 @@ const EstimateRequestManagement = () => {
         </CardContent>
       </Card>
 
-      {/* Inspect Details Dialog */}
       <Dialog open={!!selectedRequest} onOpenChange={(open) => !open && setSelectedRequest(null)}>
         <DialogContent className="rounded-[2.5rem] border-none shadow-3xl p-10 bg-white max-w-xl">
           <DialogHeader>
@@ -352,7 +350,6 @@ const EstimateRequestManagement = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Delete Confirmation */}
       <AlertDialog open={!!requestToDelete} onOpenChange={(open) => !open && setRequestToDelete(null)}>
         <AlertDialogContent className="rounded-[2.5rem] border-none shadow-3xl p-12 bg-white max-w-xl">
           <AlertDialogHeader>

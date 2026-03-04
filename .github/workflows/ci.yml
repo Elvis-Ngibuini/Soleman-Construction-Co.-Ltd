@@ -35,8 +35,8 @@ jobs:
       - name: Build application
         run: npm run build
         env:
-          NEXT_PUBLIC_FIREBASE_PROJECT_ID: "placeholder"
-          NEXT_PUBLIC_FIREBASE_APP_ID: "placeholder"
-          NEXT_PUBLIC_FIREBASE_API_KEY: "placeholder"
-          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: "placeholder"
-          NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: "placeholder"
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID: "studio-9054602197-6dcef"
+          NEXT_PUBLIC_FIREBASE_APP_ID: "1:244143317584:web:c8829ee3fc604fdf90e755"
+          NEXT_PUBLIC_FIREBASE_API_KEY: "AIzaSyA50s4PsJ7eAUOZphB9EUZOPymmyhPLDn4"
+          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: "studio-9054602197-6dcef.firebaseapp.com"
+          NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: "244143317584"

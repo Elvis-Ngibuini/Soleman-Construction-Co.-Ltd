@@ -23,7 +23,6 @@ service cloud.firestore {
     }
 
     // --- Collection Group Rules (Estimates) ---
-    // Required for the Admin Dashboard to see all requests across all users.
     match /{path=**}/estimate_requests/{requestId} {
       allow read, list: if isAdmin();
       allow create: if isSignedIn();
@@ -33,7 +32,6 @@ service cloud.firestore {
 
     match /Admins/{uid} {
       allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
-      // Only superadmins can manage other admin records.
       allow write: if isSuperAdmin(); 
     }
 
