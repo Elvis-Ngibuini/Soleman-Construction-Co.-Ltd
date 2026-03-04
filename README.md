@@ -31,20 +31,21 @@ The application is designed to reflect the precision and luxury of Soleman's arc
 ## 📡 GOING LIVE: STEP-BY-STEP
 
 ### Step 1: Push to GitHub
-If you haven't pushed your code yet, open your terminal in the project root and run:
+Run these commands in your terminal to sync your local code with your repository:
+
 ```bash
 git init
 git add .
 git commit -m "Finalize high-end architectural suite"
 git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO_NAME.git
+git remote add origin https://github.com/Elvis-Ngibuini/Soleman-Construction-Co.-Ltd.git
 git push -u origin main
 ```
 
 ### Step 2: Connect Firebase App Hosting
 1. Go to the [Firebase Console](https://console.firebase.google.com/).
 2. Select your project and navigate to **App Hosting**.
-3. Click "Get Started" and connect the GitHub repository you just created.
+3. Click "Get Started" and connect the repository you just pushed to.
 4. Firebase will automatically build and deploy your Next.js site.
 
 ### Step 3: Environment Variables (AI Features)
