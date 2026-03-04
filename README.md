@@ -31,7 +31,7 @@ The application is designed to reflect the precision and luxury of Soleman's arc
 ## 📡 GOING LIVE: STEP-BY-STEP
 
 ### Step 1: Push to GitHub
-Run these commands in your terminal one by one to sync your local code with your repository. Ensure the `remote add` command is on a single line:
+Run these commands in your terminal one by one. Do NOT copy the ``` symbols. Ensure the `remote add` command is on a single line:
 
 ```bash
 git init
