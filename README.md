@@ -1,57 +1,46 @@
-# Soleman Construction Co. Ltd - High-End Portfolio
+# Soleman Construction Co. Ltd - High-End Architectural Suite
 
-This is a premium Next.js application built for Soleman Construction, featuring a high-end architectural portfolio and an integrated AI-powered admin management dashboard.
+This is a premium, production-ready Next.js 15 application built for Soleman Construction. It serves as both a high-end architectural portfolio and a comprehensive administrative command center.
 
-## 🚀 DEPLOYMENT: GitHub + Firebase App Hosting (Free Tier)
+## 🏛️ Project Vision
+The application is designed to reflect the precision and luxury of Soleman's architectural projects. It bridges the gap between technical blueprinting and realized masterpieces through interactive storytelling and AI-enhanced management.
 
-This app is optimized for **Firebase App Hosting**, which automatically handles Next.js SSR and provides a global CDN via GitHub integration.
+## 🚀 Key Features
 
-### Step 1: Push to GitHub
-1. Create a new repository on GitHub.
-2. Push this code to your repository:
-   ```bash
-   git init
-   git add .
-   git commit -m "Initial commit"
-   git remote add origin <your-repo-url>
-   git push -u origin main
-   ```
+### 💎 For Clients (Frontend)
+- **Interactive Hero**: A "Blueprint-to-Reality" slider comparing technical drawings with finished photography.
+- **Architectural Portfolio**: A curated gallery of projects with deep-dive modals detailing locations, timelines, and status.
+- **Plot-to-Keys Roadmap**: An interactive journey through the Soleman construction process.
+- **Lead Pipeline**: Integrated "Quick Quote" estimate requests and testimonial submission systems.
 
-### Step 2: Connect to Firebase
-1. Go to the [Firebase Console](https://console.firebase.google.com/).
-2. Select **Build** -> **App Hosting** from the left sidebar.
-3. Click **Get Started** and select your GitHub account.
-4. Choose the repository you just created.
-5. Firebase will automatically detect the Next.js framework. Use the default settings.
-6. Click **Finish and Deploy**.
+### 🛠️ For Staff (Admin Dashboard)
+- **AI Architectural Writer**: Built-in Gemini AI that transforms basic project notes into sophisticated, high-end copy.
+- **Real-time CMS**: Full control over site headlines, hero images, services, and the project roadmap.
+- **Lead Management**: Centralized registries for inquiries and construction estimates with status tracking.
+- **Personnel Security**: Multi-tier administrative system (Super Admin vs. Staff) with real-time session verification.
 
-### Step 3: AI Configuration (Optional)
-If you want to use the **AI Architectural Writer**, you must add your Gemini API Key:
-1. In the Firebase Console, go to **App Hosting** -> **Settings**.
-2. Under **Environment Variables**, add `GEMINI_API_KEY`.
-3. Firebase will securely store this in the Google Cloud Secret Manager.
-
-## 🔑 FIRST-TIME SETUP: Authorize Your Admin Account
-
-To access the `/dashboard`, you MUST manually create an Admin record in Firestore. Without this, you will see a "Security Protocol" error.
-
-1. **Create User**: 
-   - Navigate to your live site's `/login` page and sign in (or use Firebase Auth in the console to create an account).
-   - Note your **UID** (displayed in the dashboard error message if you haven't authorized yet).
-
-2. **Authorize in Firestore**:
-   - Go to **Firestore Database** in the Firebase console.
-   - Create a collection named **`Admins`** (Capital "A").
-   - Add a document where the **Document ID** is your exact **Auth UID**.
-   - Add these fields:
-     - `email` (string): your email
-     - `role` (string): `superadmin`
-     - `createdAt` (timestamp): Current server time
-
-3. **Access Dashboard**: Refresh your dashboard. You now have full executive access.
-
-## Tech Stack
+## 💻 Tech Stack
 - **Framework**: Next.js 15 (App Router)
+- **Styling**: Tailwind CSS + ShadCN UI + Framer Motion
 - **Backend**: Firebase (Firestore, Auth, Storage)
 - **AI**: Genkit + Gemini 2.5 Flash
-- **Styling**: Tailwind CSS & Framer Motion for architectural animations
+- **Deployment**: Firebase App Hosting (GitHub Integrated)
+
+## 🔑 DEPLOYMENT & BOOTSTRAP
+
+### Step 1: Push to GitHub
+Connect your repository to **Firebase App Hosting** in the Firebase Console.
+
+### Step 2: Environment Variables
+Add your `GEMINI_API_KEY` to the Firebase App Hosting environment variables for AI features.
+
+### Step 3: Authorize Admin Account
+To access the `/dashboard`, you must manually create a record in Firestore:
+1. Sign in to your site's `/login` page.
+2. Note your **Auth UID** from the error message.
+3. In Firestore, create a collection named **`Admins`**.
+4. Create a document with the **Document ID** as your UID.
+5. Add fields: `email`, `role: "superadmin"`, and `createdAt: serverTimestamp()`.
+
+---
+© 2024 Soleman Construction Co. Ltd. Engineered for Architectural Excellence.

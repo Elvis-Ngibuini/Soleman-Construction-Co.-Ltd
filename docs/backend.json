@@ -1,10 +1,9 @@
 {
   "entities": {
     "Admin": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Admin",
-      "type": "object",
       "description": "Represents a user with administrative privileges.",
+      "type": "object",
       "properties": {
         "uid": { "type": "string" },
         "email": { "type": "string", "format": "email" },
@@ -13,22 +12,9 @@
       },
       "required": ["uid", "email", "role", "createdAt"]
     },
-    "ConstructionEstimateRequest": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "ConstructionEstimateRequest",
-      "type": "object",
-      "description": "Represents a user's request for a construction estimate.",
-      "properties": {
-        "plotSize": { "type": "string" },
-        "location": { "type": "string" },
-        "numberOfBedrooms": { "type": "number" },
-        "requestDate": { "type": "string", "format": "date-time" },
-        "userId": { "type": "string" }
-      },
-      "required": ["plotSize", "location", "numberOfBedrooms", "requestDate", "userId"]
-    },
     "Project": {
       "title": "Project",
+      "description": "An architectural portfolio project.",
       "type": "object",
       "properties": {
         "title": { "type": "string" },
@@ -40,29 +26,127 @@
         "timeline": { "type": "string" }
       },
       "required": ["title", "description", "imageUrl"]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "A construction or design service offering.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "icon": { "type": "string" }
+      },
+      "required": ["name", "description", "icon"]
+    },
+    "RoadmapStep": {
+      "title": "RoadmapStep",
+      "description": "A step in the construction journey.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "icon": { "type": "string" },
+        "order": { "type": "number" }
+      },
+      "required": ["title", "description", "icon", "order"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "A client testimonial.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "reviewText": { "type": "string" },
+        "rating": { "type": "number" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "reviewText", "rating", "userId", "createdAt"]
+    },
+    "EstimateRequest": {
+      "title": "EstimateRequest",
+      "description": "A lead for a construction estimate.",
+      "type": "object",
+      "properties": {
+        "plotSize": { "type": "string" },
+        "location": { "type": "string" },
+        "numberOfBedrooms": { "type": "number" },
+        "status": { "type": "string" },
+        "requestDate": { "type": "string", "format": "date-time" },
+        "userId": { "type": "string" }
+      },
+      "required": ["plotSize", "location", "numberOfBedrooms", "requestDate", "userId"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "A general inquiry from the contact form.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "subject": { "type": "string" },
+        "message": { "type": "string" },
+        "submittedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "subject", "message", "submittedAt"]
+    },
+    "HomePageContent": {
+      "title": "HomePageContent",
+      "description": "CMS content for the landing page.",
+      "type": "object",
+      "properties": {
+        "heroHeadline": { "type": "string" },
+        "heroSubheadline": { "type": "string" },
+        "heroBlueprintImageUrl": { "type": "string" },
+        "heroRealImageUrl": { "type": "string" },
+        "servicesHeadline": { "type": "string" },
+        "servicesSubheadline": { "type": "string" },
+        "projectsHeadline": { "type": "string" },
+        "projectsSubheadline": { "type": "string" },
+        "roadmapHeadline": { "type": "string" },
+        "roadmapSubheadline": { "type": "string" },
+        "reviewsHeadline": { "type": "string" },
+        "reviewsSubheadline": { "type": "string" },
+        "contactHeadline": { "type": "string" },
+        "contactSubheadline": { "type": "string" }
+      }
     }
   },
   "auth": {
     "providers": ["password", "anonymous"]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "/Admins/{uid}",
-        "definition": {
-          "entityName": "Admin",
-          "schema": { "$ref": "#/backend/entities/Admin" },
-          "description": "Stores users with administrative roles."
-        }
-      },
-      {
-        "path": "/services/{serviceId}",
-        "definition": { "entityName": "Service", "schema": { "$ref": "#/backend/entities/Service" }, "description": "Services offered." }
-      },
-      {
-        "path": "/projects/{projectId}",
-        "definition": { "entityName": "Project", "schema": { "$ref": "#/backend/entities/Project" }, "description": "Portfolio projects." }
-      }
-    ]
+    "/Admins/{uid}": {
+      "schema": { "$ref": "#/backend/entities/Admin" },
+      "description": "Administrative clearance registry."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/backend/entities/Service" },
+      "description": "Company service catalog."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/backend/entities/Project" },
+      "description": "Architectural portfolio items."
+    },
+    "/roadmap_steps/{stepId}": {
+      "schema": { "$ref": "#/backend/entities/RoadmapStep" },
+      "description": "Construction process timeline steps."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/backend/entities/Review" },
+      "description": "Verified client testimonials."
+    },
+    "/contact_messages/{messageId}": {
+      "schema": { "$ref": "#/backend/entities/ContactMessage" },
+      "description": "General visitor inquiries."
+    },
+    "/site_content/home": {
+      "schema": { "$ref": "#/backend/entities/HomePageContent" },
+      "description": "Landing page CMS configuration."
+    },
+    "/users/{userId}/estimate_requests/{requestId}": {
+      "schema": { "$ref": "#/backend/entities/EstimateRequest" },
+      "description": "Detailed construction estimate leads."
+    }
   }
 }
