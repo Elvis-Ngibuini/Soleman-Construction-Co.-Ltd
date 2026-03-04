@@ -1,3 +1,5 @@
+© 2026 Elvis. All rights reserved. No part of this project may be modified, redistributed, or used without explicit permission from the author.
+
 # Soleman Construction Co. Ltd - High-End Architectural Suite
 
 This is a premium, production-ready Next.js 15 application built for Soleman Construction. It serves as both a high-end architectural portfolio and a comprehensive administrative command center.
