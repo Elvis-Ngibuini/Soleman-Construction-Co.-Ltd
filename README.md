@@ -26,23 +26,41 @@ The application is designed to reflect the precision and luxury of Soleman's arc
 - **Styling**: Tailwind CSS + ShadCN UI + Framer Motion
 - **Backend**: Firebase (Firestore, Auth, Storage)
 - **AI**: Genkit + Gemini 2.5 Flash
-- **Deployment**: Firebase App Hosting (GitHub Integrated)
+- **CI/CD**: GitHub Actions (Build Verification)
 
-## 🔑 DEPLOYMENT & BOOTSTRAP
+## 📡 GOING LIVE: STEP-BY-STEP
 
 ### Step 1: Push to GitHub
-Connect your repository to **Firebase App Hosting** in the Firebase Console.
+If you haven't pushed your code yet, open your terminal in the project root and run:
+```bash
+git init
+git add .
+git commit -m "Finalize high-end architectural suite"
+git branch -M main
+git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO_NAME.git
+git push -u origin main
+```
 
-### Step 2: Environment Variables
-Add your `GEMINI_API_KEY` to the Firebase App Hosting environment variables for AI features.
+### Step 2: Connect Firebase App Hosting
+1. Go to the [Firebase Console](https://console.firebase.google.com/).
+2. Select your project and navigate to **App Hosting**.
+3. Click "Get Started" and connect the GitHub repository you just created.
+4. Firebase will automatically build and deploy your Next.js site.
 
-### Step 3: Authorize Admin Account
-To access the `/dashboard`, you must manually create a record in Firestore:
+### Step 3: Environment Variables (AI Features)
+To enable the **AI Architectural Writer**, add your `GEMINI_API_KEY` as a secret in the Firebase App Hosting settings.
+
+### Step 4: Authorize Admin Account
+To access the `/dashboard`, you must manually authorize your account in Firestore:
 1. Sign in to your site's `/login` page.
-2. Note your **Auth UID** from the error message.
-3. In Firestore, create a collection named **`Admins`**.
-4. Create a document with the **Document ID** as your UID.
-5. Add fields: `email`, `role: "superadmin"`, and `createdAt: serverTimestamp()`.
+2. Note your **Auth UID** from the error message that appears.
+3. In the Firebase Console, go to **Firestore Database**.
+4. Create a collection named **`Admins`**.
+5. Create a document where the **Document ID** is exactly your UID.
+6. Add these fields: 
+   - `email`: (Your email)
+   - `role`: "superadmin"
+   - `createdAt`: serverTimestamp()
 
 ---
 © 2026 Soleman Construction Co. Ltd. Engineered for Architectural Excellence.
