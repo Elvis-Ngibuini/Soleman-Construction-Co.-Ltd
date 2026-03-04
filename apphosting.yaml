@@ -2,6 +2,12 @@
 # https://firebase.google.com/docs/app-hosting/configure
 
 runConfig:
-  # Increase this value if you'd like to automatically spin up
-  # more instances in response to increased traffic.
+  # Optimal for Free Tier (Spark Plan)
+  minInstances: 0
   maxInstances: 1
+  memory: 512MiB
+  cpu: 1
+
+env:
+  - variable: NODE_ENV
+    value: production
