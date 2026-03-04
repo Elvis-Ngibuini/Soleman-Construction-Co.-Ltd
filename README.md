@@ -45,4 +45,4 @@ To access the `/dashboard`, you must manually create a record in Firestore:
 5. Add fields: `email`, `role: "superadmin"`, and `createdAt: serverTimestamp()`.
 
 ---
-© 2024 Soleman Construction Co. Ltd. Engineered for Architectural Excellence.
+© 2026 Soleman Construction Co. Ltd. Engineered for Architectural Excellence.
