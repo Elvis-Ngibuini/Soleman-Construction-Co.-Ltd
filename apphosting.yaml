@@ -2,7 +2,7 @@
 # https://firebase.google.com/docs/app-hosting/configure
 
 runConfig:
-  # Optimal for Free Tier (Spark Plan)
+  # Optimized for Firebase Free Tier (Spark Plan)
   minInstances: 0
   maxInstances: 1
   memory: 512MiB
@@ -11,3 +11,5 @@ runConfig:
 env:
   - variable: NODE_ENV
     value: production
+  # The GEMINI_API_KEY should be added as a Secret in the Firebase Console
+  # for the AI Architectural Writer to function in production.
